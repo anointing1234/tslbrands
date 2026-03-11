@@ -1,0 +1,803 @@
+{% extends "base_temp/base/base.html" %}
+{% load static %}
+{% block contents %}
+
+<style>
+    /* ===== REGISTER PAGE STYLES ===== */
+    .tsl-register-section {
+        background: #f4f6f4;
+        min-height: 100vh;
+        display: flex;
+        align-items: stretch;
+    }
+
+    .tp-breadcrumb__title .p-relative {
+        background: #ffffff;
+        border-radius: 50px;
+        padding: 4px 18px 6px;
+        display: inline-block;
+        color:#14640d;
+    }
+
+    .tp-breadcrumb__area {
+        position: relative;
+    }
+
+    .tp-breadcrumb__area::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 1;
+    }
+
+    .tp-breadcrumb__area .container {
+        position: relative;
+        z-index: 2;
+    }
+
+    /* ---- Register Wrapper ---- */
+    .tsl-register-wrap {
+        padding: 16px 0 16px;
+        background: #f4f6f4;
+    }
+
+    .tsl-register-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        background: #fff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 12px 50px rgba(31,96,36,0.10);
+        max-width: 940px;
+        margin: 0 auto;
+    }
+
+    /* ---- Left Panel ---- */
+    .tsl-reg-left {
+        background: #1f6024;
+        padding: 28px 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    .tsl-reg-left::before {
+        content: '';
+        position: absolute;
+        width: 280px; height: 280px;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,0.07);
+        top: -100px; right: -100px;
+    }
+    .tsl-reg-left::after {
+        content: '';
+        position: absolute;
+        width: 160px; height: 160px;
+        border-radius: 50%;
+        background: rgba(0,0,0,0.08);
+        bottom: -50px; left: -30px;
+    }
+    .tsl-reg-left-inner { position: relative; z-index: 2; }
+
+    .tsl-brand-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 100px;
+        padding: 4px 12px 4px 8px;
+        margin-bottom: 12px;
+        width: fit-content;
+    }
+    .tsl-brand-badge img { height: 18px; width: auto; }
+    .tsl-brand-badge span {
+        color: rgba(255,255,255,0.8);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .tsl-reg-left h2 {
+        font-size: clamp(18px, 2vw, 24px);
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.2;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
+    }
+    .tsl-reg-left h2 em {
+        font-style: normal;
+        position: relative;
+        display: inline-block;
+    }
+    .tsl-reg-left h2 em::after {
+        content: '';
+        position: absolute;
+        bottom: 2px; left: 0; right: 0;
+        height: 2px;
+        background: rgba(255,255,255,0.35);
+        border-radius: 2px;
+    }
+
+    .tsl-reg-left p {
+        color: rgba(255,255,255,0.6);
+        font-size: 12.5px;
+        line-height: 1.55;
+        margin-bottom: 14px;
+        max-width: 300px;
+    }
+
+    .tsl-perks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .tsl-perk { display: flex; align-items: center; gap: 10px; }
+    .tsl-perk-icon {
+        width: 30px; height: 30px;
+        border-radius: 8px;
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.12);
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0; font-size: 13px;
+    }
+    .tsl-perk-text strong { display: block; color: #fff; font-size: 12px; font-weight: 600; margin-bottom: 0; }
+    .tsl-perk-text span { color: rgba(255,255,255,0.5); font-size: 11px; }
+
+    .tsl-reg-divider { height: 1px; background: rgba(255,255,255,0.12); margin: 12px 0; }
+
+    .tsl-testimonial-mini {
+        background: rgba(255,255,255,0.07);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 12px;
+        padding: 12px 14px;
+    }
+    .tsl-testimonial-mini p {
+        color: rgba(255,255,255,0.75);
+        font-size: 11.5px; line-height: 1.55; margin-bottom: 8px; font-style: italic;
+    }
+    .tsl-test-author { display: flex; align-items: center; gap: 8px; }
+    .tsl-test-avatar {
+        width: 28px; height: 28px; border-radius: 50%;
+        background: linear-gradient(135deg, #a8e6ac, #3d9e44);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 10px; font-weight: 800; color: #1a4d1e; flex-shrink: 0;
+    }
+    .tsl-test-info strong { display: block; color: #fff; font-size: 11.5px; font-weight: 700; }
+    .tsl-test-info span { color: rgba(255,255,255,0.45); font-size: 10.5px; }
+
+    /* ---- Right Panel ---- */
+    .tsl-reg-right {
+        background: #fff;
+        padding: 28px 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .tsl-form-header { margin-bottom: 14px; }
+    .tsl-form-eyebrow {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+        text-transform: uppercase; color: #1f6024; margin-bottom: 5px;
+    }
+    .tsl-form-eyebrow::before {
+        content: ''; display: inline-block; width: 16px; height: 2px;
+        background: #1f6024; border-radius: 2px;
+    }
+    .tsl-form-header h3 {
+        font-size: clamp(18px, 2vw, 22px); font-weight: 800; color: #111;
+        letter-spacing: -0.5px; line-height: 1.2; margin-bottom: 4px;
+    }
+    .tsl-form-header p { font-size: 12px; color: #888; line-height: 1.4; }
+
+    .tsl-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tsl-field { margin-bottom: 10px; position: relative; }
+    .tsl-field.full { grid-column: 1 / -1; }
+    .tsl-field label {
+        display: block; font-size: 11px; font-weight: 700;
+        letter-spacing: 0.6px; text-transform: uppercase; color: #444; margin-bottom: 4px;
+    }
+    .tsl-field label .req { color: #1f6024; margin-left: 2px; }
+    .tsl-field input {
+        width: 100%; height: 40px; padding: 0 12px;
+        border: 1.5px solid #e2e8e2; border-radius: 9px;
+        font-size: 13px; color: #111; background: #fafafa; outline: none;
+        transition: border-color 0.25s, box-shadow 0.25s, background 0.2s;
+        font-family: inherit;
+    }
+    .tsl-field input::placeholder { color: #bbb; font-size: 12.5px; }
+    .tsl-field input:focus {
+        border-color: #1f6024;
+        box-shadow: 0 0 0 3px rgba(31,96,36,0.1);
+        background: #fff;
+    }
+
+    /* Input states */
+    .tsl-field input.tsl-input-error {
+        border-color: #e53935 !important;
+        box-shadow: 0 0 0 3px rgba(229,57,53,0.1) !important;
+        background: #fff8f8 !important;
+    }
+    .tsl-field input.tsl-input-ok {
+        border-color: #1f6024 !important;
+        box-shadow: 0 0 0 3px rgba(31,96,36,0.08) !important;
+    }
+    .tsl-field-error-msg {
+        display: flex; align-items: center; gap: 4px;
+        color: #e53935; font-size: 10.5px;
+        margin-top: 3px; font-weight: 500;
+        font-family: inherit;
+        animation: tsl-errIn 0.25s ease forwards;
+    }
+    @keyframes tsl-errIn {
+        from { opacity: 0; transform: translateY(-4px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    .tsl-field-error-msg::before { content: '⚠ '; font-size: 9px; }
+
+    /* Password wrapper */
+    .tsl-pw-wrap { position: relative; }
+    .tsl-pw-wrap input { padding-right: 44px; }
+    .tsl-pw-toggle {
+        position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+        cursor: pointer; background: none; border: none; padding: 3px;
+        color: #aaa; display: flex; align-items: center; transition: color 0.2s;
+    }
+    .tsl-pw-toggle:hover { color: #1f6024; }
+    .tsl-pw-toggle svg { width: 15px; height: 15px; fill: currentColor; }
+
+    /* Phone */
+    .tsl-phone-wrap { display: flex; gap: 8px; }
+    .tsl-phone-wrap input { flex: 1; }
+
+    /* Password strength */
+    .tsl-strength { margin-top: 5px; display: flex; gap: 3px; }
+    .tsl-strength-bar {
+        flex: 1; height: 3px; border-radius: 2px; background: #e2e8e2;
+        transition: background 0.3s;
+    }
+    .tsl-strength-bar.active-weak   { background: #e53935; }
+    .tsl-strength-bar.active-fair   { background: #fb8c00; }
+    .tsl-strength-bar.active-good   { background: #43a047; }
+    .tsl-strength-bar.active-strong { background: #1f6024; }
+    .tsl-strength-label { font-size: 10px; color: #aaa; margin-top: 2px; text-align: right; }
+
+    /* Terms */
+    .tsl-terms {
+        display: flex; align-items: flex-start; gap: 8px;
+        margin-bottom: 12px; margin-top: 2px;
+    }
+    .tsl-terms input[type="checkbox"] {
+        width: 15px; height: 15px; accent-color: #1f6024;
+        flex-shrink: 0; margin-top: 2px; cursor: pointer;
+    }
+    .tsl-terms label { font-size: 12px; color: #666; cursor: pointer; line-height: 1.45; }
+    .tsl-terms label a { color: #1f6024; font-weight: 600; text-decoration: none; }
+    .tsl-terms label a:hover { text-decoration: underline; }
+
+    /* Submit Button */
+    .tsl-submit-btn {
+        width: 100%; height: 44px; background: #1f6024; color: #fff;
+        border: none; border-radius: 9px; font-size: 14px; font-weight: 700;
+        letter-spacing: 0.5px; cursor: pointer; transition: all 0.3s;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        font-family: inherit; position: relative; overflow: hidden;
+    }
+    .tsl-submit-btn::before {
+        content: ''; position: absolute; inset: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 60%);
+        pointer-events: none;
+    }
+    .tsl-submit-btn:hover {
+        background: #174d1b; transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(31,96,36,0.3);
+    }
+    .tsl-submit-btn:active { transform: translateY(0); }
+    .tsl-submit-btn svg { width: 15px; height: 15px; }
+    .tsl-submit-btn:disabled {
+        opacity: 0.7; cursor: not-allowed;
+        transform: none !important; box-shadow: none !important;
+    }
+
+    /* Spinner */
+    .tsl-btn-spinner {
+        width: 15px; height: 15px;
+        border: 2px solid rgba(255,255,255,0.35);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: tsl-spin 0.7s linear infinite;
+        flex-shrink: 0;
+    }
+    @keyframes tsl-spin { to { transform: rotate(360deg); } }
+
+    /* Sign in link */
+    .tsl-signin-link { text-align: center; margin-top: 10px; font-size: 12.5px; color: #888; }
+    .tsl-signin-link a { color: #1f6024; font-weight: 700; text-decoration: none; }
+    .tsl-signin-link a:hover { text-decoration: underline; }
+
+    /* ---- TOAST SYSTEM ---- */
+    #tsl-toast-container {
+        position: fixed;
+        top: 24px; right: 24px;
+        z-index: 99999;
+        display: flex; flex-direction: column; gap: 12px;
+        pointer-events: none;
+    }
+    .tsl-toast {
+        pointer-events: all;
+        min-width: 300px; max-width: 400px;
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.13), 0 2px 8px rgba(0,0,0,0.06);
+        display: flex; align-items: flex-start; gap: 12px;
+        padding: 14px 16px;
+        border-left: 4px solid #ccc;
+        transform: translateX(calc(100% + 40px));
+        opacity: 0;
+        transition: transform 0.42s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+        will-change: transform, opacity;
+        position: relative; overflow: hidden;
+    }
+    .tsl-toast.show  { transform: translateX(0); opacity: 1; }
+    .tsl-toast.hide  {
+        transform: translateX(calc(100% + 40px)); opacity: 0;
+        transition: transform 0.32s cubic-bezier(0.4,0,1,1), opacity 0.22s ease;
+    }
+    .tsl-toast--success { border-left-color: #1f6024; }
+    .tsl-toast--error   { border-left-color: #e53935; }
+    .tsl-toast--warning { border-left-color: #f57f17; }
+    .tsl-toast--info    { border-left-color: #1565c0; }
+
+    .tsl-toast__icon {
+        width: 36px; height: 36px; border-radius: 9px;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0; font-size: 15px; font-weight: 800;
+    }
+    .tsl-toast--success .tsl-toast__icon { background: #e8f5e9; color: #1f6024; }
+    .tsl-toast--error   .tsl-toast__icon { background: #ffebee; color: #e53935; }
+    .tsl-toast--warning .tsl-toast__icon { background: #fff8e1; color: #f57f17; }
+    .tsl-toast--info    .tsl-toast__icon { background: #e3f2fd; color: #1565c0; }
+
+    .tsl-toast__body { flex: 1; min-width: 0; }
+    .tsl-toast__title { font-size: 13px; font-weight: 700; color: #111; margin-bottom: 2px; font-family: inherit; }
+    .tsl-toast__msg { font-size: 12px; color: #666; line-height: 1.5; font-family: inherit; }
+    .tsl-toast__close {
+        background: none; border: none; cursor: pointer;
+        color: #ccc; padding: 0; font-size: 14px;
+        line-height: 1; align-self: flex-start; flex-shrink: 0; transition: color 0.2s;
+    }
+    .tsl-toast__close:hover { color: #555; }
+    .tsl-toast__bar {
+        position: absolute; bottom: 0; left: 0; height: 3px;
+        border-radius: 0; opacity: 0.3; animation: tsl-bar linear forwards;
+    }
+    .tsl-toast--success .tsl-toast__bar { background: #1f6024; }
+    .tsl-toast--error   .tsl-toast__bar { background: #e53935; }
+    .tsl-toast--warning .tsl-toast__bar { background: #f57f17; }
+    .tsl-toast--info    .tsl-toast__bar { background: #1565c0; }
+    @keyframes tsl-bar { from { width: 100%; } to { width: 0%; } }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 900px) {
+        .tsl-register-grid { grid-template-columns: 1fr; max-width: 480px; }
+        .tsl-reg-left { padding: 24px 24px; }
+        .tsl-reg-right { padding: 24px 24px; }
+        .tsl-reg-left h2 { font-size: 20px; }
+        .tsl-testimonial-mini { display: none; }
+        .tsl-reg-left p { margin-bottom: 12px; }
+    }
+    @media (max-width: 560px) {
+        .tsl-form-row { grid-template-columns: 1fr; }
+        .tsl-reg-right { padding: 20px 18px; }
+        .tsl-reg-left { padding: 20px 18px; }
+        #tsl-toast-container { top: 12px; right: 12px; left: 12px; }
+        .tsl-toast { min-width: unset; max-width: 100%; }
+    }
+</style>
+
+<!-- Toast Container -->
+<div id="tsl-toast-container"></div>
+
+<main>
+
+    <!-- breadcrumb-area-start -->
+    <div class="tp-breadcrumb__area fix tp-breadcrumb-height" data-background="{% static 'assets/img/cta/text_bg.png' %}">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="tp-breadcrumb__content text-center z-index-5">
+                        <div class="tp-breadcrumb__list">
+                            <span><a href="index.html">Home </a></span>
+                            <span class="dvdr">. Signup</span>
+                        </div>
+                        <h3 class="tp-breadcrumb__title text-white">Create <span class="p-relative z-index-5">Account</span></h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- breadcrumb-area-end -->
+
+    <!-- ===== REGISTER AREA ===== -->
+    <div class="tsl-register-wrap">
+        <div class="container">
+            <div class="tsl-register-grid">
+
+                <!-- ---- LEFT PANEL ---- -->
+                <div class="tsl-reg-left">
+                    <div class="tsl-reg-left-inner">
+                        <h2>Join the <em>TSL Brands</em> community today</h2>
+                        <p>Get access to premium printing and branding products, exclusive deals, and fast turnaround delivery — all in one account.</p>
+
+                        <div class="tsl-perks">
+                            <div class="tsl-perk">
+                                <div class="tsl-perk-icon">🖨️</div>
+                                <div class="tsl-perk-text">
+                                    <strong>Premium Printing</strong>
+                                    <span>High-quality custom prints & merchandise</span>
+                                </div>
+                            </div>
+                            <div class="tsl-perk">
+                                <div class="tsl-perk-icon">⚡</div>
+                                <div class="tsl-perk-text">
+                                    <strong>Fast Turnaround</strong>
+                                    <span>Quick production and reliable delivery</span>
+                                </div>
+                            </div>
+                            <div class="tsl-perk">
+                                <div class="tsl-perk-icon">🎨</div>
+                                <div class="tsl-perk-text">
+                                    <strong>Brand Design Support</strong>
+                                    <span>Expert help to make your brand stand out</span>
+                                </div>
+                            </div>
+                            <div class="tsl-perk">
+                                <div class="tsl-perk-icon">💳</div>
+                                <div class="tsl-perk-text">
+                                    <strong>Exclusive Member Pricing</strong>
+                                    <span>Special rates for registered customers</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tsl-reg-divider"></div>
+
+                        <div class="tsl-testimonial-mini">
+                            <p>"The printing quality was outstanding. Everything from design to delivery was handled professionally. Highly recommended for branding services."</p>
+                            <div class="tsl-test-author">
+                                <div class="tsl-test-avatar">JO</div>
+                                <div class="tsl-test-info">
+                                    <strong>Jessica Obapolor</strong>
+                                    <span>Manager</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ---- RIGHT PANEL (FORM) ---- -->
+                <div class="tsl-reg-right">
+                    <div class="tsl-form-header">
+                        <div class="tsl-form-eyebrow">Get Started</div>
+                        <h3>Create Your Account</h3>
+                        <p>Fill in your details below to register and become a TSLBRANDS partner.</p>
+                    </div>
+
+                    <form action="{% url 'register_an_account' %}" method="POST" id="tslRegisterForm">
+                        {% csrf_token %}
+
+                        <!-- Name Row -->
+                        <div class="tsl-form-row">
+                            <div class="tsl-field">
+                                <label for="first_name">First Name <span class="req">*</span></label>
+                                <input type="text" id="first_name" name="first_name" placeholder="e.g. John" required autocomplete="given-name">
+                            </div>
+                            <div class="tsl-field">
+                                <label for="last_name">Last Name <span class="req">*</span></label>
+                                <input type="text" id="last_name" name="last_name" placeholder="e.g. Smith" required autocomplete="family-name">
+                            </div>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="tsl-field">
+                            <label for="phone">Phone Number <span class="req">*</span></label>
+                            <div class="tsl-phone-wrap">
+                                <input type="tel" id="phone" name="phone" placeholder="+234 800 000 0000" required autocomplete="tel">
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="tsl-field">
+                            <label for="email">Email Address <span class="req">*</span></label>
+                            <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+                        </div>
+
+                        <!-- Password -->
+                        <div class="tsl-field">
+                            <label for="password">Password <span class="req">*</span></label>
+                            <div class="tsl-pw-wrap">
+                                <input type="password" id="password" name="password" placeholder="Create a strong password" required autocomplete="new-password" oninput="checkStrength(this.value)">
+                                <button type="button" class="tsl-pw-toggle" onclick="togglePw('password', this)" aria-label="Toggle password visibility">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C21.27 7.61 17 4.5 12 4.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="tsl-strength" id="strengthBars">
+                                <div class="tsl-strength-bar" id="bar1"></div>
+                                <div class="tsl-strength-bar" id="bar2"></div>
+                                <div class="tsl-strength-bar" id="bar3"></div>
+                                <div class="tsl-strength-bar" id="bar4"></div>
+                            </div>
+                            <div class="tsl-strength-label" id="strengthLabel"></div>
+                        </div>
+
+                        <!-- Terms -->
+                        <div class="tsl-terms">
+                            <input type="checkbox" id="agree_terms" name="agree_terms" required>
+                            <label for="agree_terms">
+                                I agree to TSLBRANDS' <a href="#">Terms &amp; Conditions</a> and <a href="#">Privacy Policy</a>
+                            </label>
+                        </div>
+
+                        <!-- Submit -->
+                        <button type="submit" class="tsl-submit-btn" id="tslSubmitBtn">
+                            Create My Account
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M13.025 1l-2.847 2.828 6.176 6.176h-16.354v3.992h16.354l-6.176 6.176 2.847 2.828 10.975-11z"/>
+                            </svg>
+                        </button>
+                    </form>
+
+                    <p class="tsl-signin-link">Already have an account? <a href="{% url 'login_view' %}">Sign In</a></p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== CTA AREA ===== -->
+    <div class="tp-cta__area tp-cta__grey-bg fix">
+        <div class="container">
+            <div class="tp-cta__bg p-relative" data-background="{% static 'assets/img/cta/cta-bg-1.png' %}">
+                <div class="tp-cta__thumb d-none d-xl-block">
+                    <img src="{% static 'assets/img/cta/cta-1.png' %}" alt="">
+                </div>
+                <div class="row">
+                    <div class="col-xl-12">
+                        <div class="tp-cta__content text-center">
+                            <h3 class="tp-cta__title">Ready to create some <br>
+                                <span class="p-relative">custom
+                                    <span class="tp-title-shape">
+                                        <svg width="147" height="4" viewBox="0 0 147 4" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M145.048 3.21678C145.499 3.21678 146.249 3.18881 146.7 3.24476C145.949 3.24476 145.198 3.27273 144.598 3.27273C144.298 3.32867 145.048 3.35664 145.349 3.38462C145.949 3.38462 146.55 3.38462 147 3.44056C146.55 3.46853 145.949 3.46853 145.349 3.46853C144.748 3.46853 143.997 3.44056 143.547 3.4965C143.997 3.52448 143.997 3.52448 143.997 3.58042C142.946 3.60839 142.946 3.77622 141.295 3.72028C140.694 3.72028 140.094 3.72028 139.493 3.72028C138.743 3.83217 137.842 3.94406 135.89 3.88811C135.29 3.91608 134.689 3.91608 134.089 3.88811C132.437 3.94406 130.786 3.91608 129.134 3.94406C128.984 3.97203 128.834 3.97203 128.684 3.94406C128.083 3.94406 127.483 3.94406 126.882 3.94406H126.732H126.582C125.981 3.94406 125.531 3.97203 124.93 3.94406C122.829 3.94406 120.577 3.94406 118.475 3.97203C117.124 3.97203 116.073 3.94406 115.322 3.86014H115.172H115.022C114.571 3.91608 114.721 4 113.22 4C111.719 3.97203 110.217 3.97203 108.566 3.97203C107.515 3.94406 106.464 4 105.413 3.97203C101.66 3.94406 97.9066 3.94406 94.1533 3.91608C90.8504 3.91608 87.5474 3.88811 84.2445 3.86014C83.0434 3.91608 81.8424 3.86014 80.7915 3.86014C74.7861 3.83217 68.6307 3.83217 62.6254 3.74825C59.923 3.72028 57.2206 3.74825 54.5182 3.69231C52.1161 3.69231 49.8641 3.66434 47.462 3.63636C41.9071 3.58042 36.3522 3.52448 30.9474 3.41259C28.6954 3.41259 26.5935 3.38462 24.6418 3.3007C21.489 3.3007 18.4864 3.21678 15.6339 3.13287C15.1834 3.13287 14.8832 3.1049 14.5829 3.1049C13.3819 3.13287 12.4811 3.07692 11.4301 3.02098C10.6795 3.02098 10.0789 2.99301 9.62854 2.96504C9.17813 2.93706 8.72774 2.93706 8.27734 2.90909C7.82693 2.85315 7.07628 2.85315 6.32561 2.85315C5.12454 2.7972 3.62323 2.76923 3.32297 2.62937C1.07097 2.6014 0.470444 2.48951 0.620575 2.34965C-0.280228 2.18182 -0.130096 2.01399 0.620575 1.84615C0.620575 1.76224 0.620575 1.67832 0.620575 1.59441V1.56643C0.320297 1.37063 1.97176 1.2028 1.52136 1.03497C1.37123 0.895105 2.27202 0.783217 2.87254 0.671329C2.87254 0.643357 2.87256 0.587413 3.47308 0.559441C3.62323 0.531469 4.07362 0.503497 4.67416 0.475525C5.42482 0.363636 6.32559 0.27972 7.82692 0.251748C8.1272 0.195804 8.72772 0.223776 9.17812 0.223776C9.62852 0.195804 10.0789 0.167832 10.5293 0.13986C10.9797 0.111888 11.4301 0.111888 11.8805 0.111888C13.6821 0.0559441 15.4837 0.027972 17.4354 0.027972C18.1861 0.027972 18.7866 0.027972 19.5373 0.027972C19.8376 0.027972 20.2879 0.027972 20.5882 0C24.6418 0 28.8455 0 32.8991 0.027972C35.001 0.027972 37.1028 0 39.2047 0.0839161C41.0063 0.0839161 43.1081 0.027972 45.0599 0.111888C45.5103 0.111888 45.9607 0.111888 46.2609 0.111888C47.6121 0.0839161 48.8132 0.0839161 50.1644 0.111888C53.4673 0.111888 56.7702 0.13986 59.923 0.167832C60.9739 0.167832 62.175 0.13986 63.0758 0.195804C63.6763 0.223776 64.2769 0.223776 64.8774 0.195804C66.8291 0.195804 68.7808 0.195804 70.7326 0.223776C71.0328 0.223776 71.3331 0.223776 71.6334 0.223776C72.384 0.251748 73.2848 0.223776 74.0355 0.251748C75.0864 0.251748 76.2875 0.251748 77.3384 0.251748C78.2392 0.251748 79.2901 0.251748 80.0408 0.27972C80.6413 0.27972 81.2419 0.27972 81.8424 0.27972C83.0434 0.27972 84.3946 0.251748 85.5957 0.307692C87.8477 0.307692 90.0997 0.335664 92.2015 0.335664C95.8047 0.335664 99.4079 0.391608 103.011 0.41958C104.212 0.41958 105.263 0.41958 106.464 0.447553C105.413 0.447553 104.212 0.447553 103.161 0.447553C104.212 0.41958 105.413 0.41958 106.464 0.447553C108.416 0.447553 110.217 0.447553 112.019 0.503497C112.77 0.503497 113.52 0.503497 114.271 0.531469C114.421 0.531469 114.571 0.531469 114.721 0.531469C116.373 0.531469 118.024 0.559441 119.676 0.615385C121.177 0.615385 122.528 0.671329 123.88 0.699301C124.63 0.699301 125.381 0.699301 126.132 0.755245C127.483 0.783217 128.684 0.811189 129.134 0.895105C130.035 0.839161 130.636 0.895105 131.386 0.923077C132.137 0.979021 131.837 1.06294 132.737 1.11888C132.287 1.11888 131.837 1.11888 131.386 1.11888C131.536 1.14685 131.686 1.17483 131.837 1.17483C132.888 1.23077 133.938 1.25874 134.989 1.28671C135.14 1.28671 135.29 1.28671 135.44 1.28671C136.491 1.28671 137.692 1.25874 138.593 1.31469H138.743C138.743 1.31469 138.743 1.34266 138.593 1.34266C137.992 1.34266 137.392 1.34266 136.941 1.34266H136.791C137.542 1.31469 138.142 1.31469 138.593 1.34266C138.893 1.45455 137.992 1.48252 137.692 1.53846C137.842 1.56643 137.091 1.59441 137.692 1.62238C138.142 1.62238 138.893 1.59441 138.743 1.65035C138.593 1.70629 137.692 1.67832 137.241 1.67832C137.091 1.67832 136.941 1.70629 136.791 1.70629C137.992 1.79021 139.193 1.81818 140.394 1.87413C142.196 1.87413 142.946 1.98601 143.997 2.06993C144.298 2.0979 144.748 2.06993 144.898 2.0979C143.997 2.0979 144.448 2.18182 143.847 2.20979C141.745 2.26573 141.745 2.34965 143.697 2.46154C144.298 2.48951 145.499 2.51748 145.799 2.6014C145.799 2.62937 145.799 2.65734 145.799 2.65734C146.099 2.65734 146.399 2.65734 146.399 2.68531C146.249 2.74126 145.799 2.71329 145.349 2.71329C145.048 2.71329 144.598 2.71329 144.448 2.74126C144.748 2.82518 144.598 2.85315 143.697 2.85315C143.997 2.90909 144.898 2.88112 144.748 2.96504C145.198 2.96504 145.499 2.99301 145.949 2.99301C145.499 3.04895 144.598 2.99301 144.448 3.04895C144.898 3.1049 144.898 3.13287 144.147 3.1049C143.547 3.1049 142.796 3.07692 143.547 3.16084C143.997 3.16084 144.598 3.16084 145.048 3.21678Z" fill="url(#paint0_linear_122_8)"/>
+                                            <defs>
+                                                <linearGradient id="paint0_linear_122_8" x1="124.235" y1="4.37008e-06" x2="-2.57609" y2="44.3541" gradientUnits="userSpaceOnUse">
+                                                    <stop offset="0" stop-color="#EF5C92"/>
+                                                    <stop offset="0.247843" stop-color="#A85CC5"/>
+                                                    <stop offset="1" stop-color="#6698FB"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </span>
+                                </span> products?
+                            </h3>
+                            <a class="tp-btn-lg" href="about-us.html">Explore More
+                                <i>
+                                    <svg width="18" height="17" viewBox="0 0 18 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M17.6742 4.74002C17.3484 4.25133 16.8597 3.92554 16.2896 3.76264C15.0679 3.5183 13.9276 4.25133 13.6018 5.3916L12.8688 7.99794L5.78281 1.07486C4.96833 0.260384 3.66516 0.260384 2.93213 1.07486L2.85068 1.15631C2.60633 1.40065 2.52489 1.645 2.44344 1.97079C1.8733 1.88934 1.22172 2.13369 0.81448 2.54093C-0.081448 3.27396 -0.162896 4.57712 0.570136 5.3916L0.651584 5.47305L1.14027 6.04319C0.977376 6.12463 0.81448 6.20608 0.651584 6.36898C0.244344 6.77622 0 7.26491 0 7.83504C0 8.40518 0.244344 8.89386 0.570136 9.38255C5.04977 13.9436 6.67873 15.4097 7.08597 15.7355C7.9819 16.4685 9.36652 16.9572 10.6697 16.9572C11.4842 16.9572 12.2172 16.7943 12.9502 16.3056C14.3348 15.3282 15.4751 14.0251 16.0452 12.8034C16.2896 12.3961 16.6968 11.1744 17.9186 6.36898C18.0814 5.79884 18 5.22871 17.6742 4.74002Z" fill="url(#paint0_linear_106_218)"/>
+                                        <defs>
+                                            <linearGradient id="paint0_linear_106_218" x1="0" y1="8.47848" x2="18" y2="8.47848" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0" stop-color="#EE0979"/>
+                                                <stop offset="1" stop-color="#FF6A00"/>
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                </i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script>
+(function () {
+    "use strict";
+
+    window.togglePw = function(fieldId, btn) {
+        var input = document.getElementById(fieldId);
+        var isText = input.type === 'text';
+        input.type = isText ? 'password' : 'text';
+        btn.style.color = isText ? '#aaa' : '#1f6024';
+    };
+
+    window.checkStrength = function(val) {
+        var bars  = ['bar1','bar2','bar3','bar4'].map(function(id){ return document.getElementById(id); });
+        var label = document.getElementById('strengthLabel');
+        var cls   = ['','active-weak','active-fair','active-good','active-strong'];
+        var lbl   = ['','Weak','Fair','Good','Strong'];
+        var clrs  = ['','#e53935','#fb8c00','#43a047','#1f6024'];
+        var score = 0;
+        if (val.length >= 8)          score++;
+        if (/[A-Z]/.test(val))        score++;
+        if (/[0-9]/.test(val))        score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+        bars.forEach(function(bar, i){
+            bar.className = 'tsl-strength-bar';
+            if (val.length > 0 && i < score) bar.classList.add(cls[score]);
+        });
+        label.textContent  = val.length > 0 ? lbl[score] : '';
+        label.style.color  = clrs[score];
+    };
+
+    var ICONS   = { success:'✓', error:'✕', warning:'!', info:'i' };
+    var TITLES  = { success:'Success', error:'Error', warning:'Warning', info:'Info' };
+
+    function showToast(message, type, title, duration) {
+        type     = type     || 'info';
+        duration = duration || 5000;
+        var container = document.getElementById('tsl-toast-container');
+        var toast = document.createElement('div');
+        toast.className = 'tsl-toast tsl-toast--' + type;
+        toast.innerHTML =
+            '<div class="tsl-toast__icon">' + (ICONS[type] || 'i') + '</div>' +
+            '<div class="tsl-toast__body">' +
+                '<div class="tsl-toast__title">' + (title || TITLES[type]) + '</div>' +
+                '<div class="tsl-toast__msg">'   + message + '</div>' +
+            '</div>' +
+            '<button class="tsl-toast__close" aria-label="Close">&#x2715;</button>' +
+            '<div class="tsl-toast__bar" style="animation-duration:' + duration + 'ms"></div>';
+        container.appendChild(toast);
+        requestAnimationFrame(function(){
+            requestAnimationFrame(function(){ toast.classList.add('show'); });
+        });
+        toast.querySelector('.tsl-toast__close').addEventListener('click', function(){ dismissToast(toast); });
+        var timer = setTimeout(function(){ dismissToast(toast); }, duration);
+        toast._timer = timer;
+    }
+
+    function dismissToast(toast) {
+        clearTimeout(toast._timer);
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+        toast.addEventListener('transitionend', function(){ toast.remove(); }, { once: true });
+    }
+
+    function getField(input) {
+        var el = input;
+        while (el && !el.classList.contains('tsl-field')) el = el.parentElement;
+        return el;
+    }
+
+    function setError(input, msg) {
+        clearState(input);
+        input.classList.add('tsl-input-error');
+        var field = getField(input);
+        if (!field) return;
+        var err = document.createElement('div');
+        err.className = 'tsl-field-error-msg';
+        err.setAttribute('data-err', '1');
+        err.textContent = msg;
+        field.appendChild(err);
+    }
+
+    function setOk(input) { clearState(input); input.classList.add('tsl-input-ok'); }
+
+    function clearState(input) {
+        input.classList.remove('tsl-input-error', 'tsl-input-ok');
+        var field = getField(input);
+        if (field) field.querySelectorAll('[data-err]').forEach(function(e){ e.remove(); });
+    }
+
+    function clearAll(form) {
+        form.querySelectorAll('input').forEach(function(i){ clearState(i); });
+    }
+
+    function validate(form) {
+        var ok = true;
+        var rules = [
+            { name:'first_name', label:'First name',    min:2 },
+            { name:'last_name',  label:'Last name',     min:2 },
+            { name:'phone',      label:'Phone number',  type:'phone' },
+            { name:'email',      label:'Email address', type:'email' },
+            { name:'password',   label:'Password',      type:'password' }
+        ];
+        rules.forEach(function(r) {
+            var input = form.querySelector('[name="' + r.name + '"]');
+            if (!input) return;
+            var val = input.value.trim();
+            if (!val) { setError(input, r.label + ' is required.'); ok = false; return; }
+            if (r.min && val.length < r.min) { setError(input, r.label + ' must be at least ' + r.min + ' characters.'); ok = false; return; }
+            if (r.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) { setError(input, 'Please enter a valid email address.'); ok = false; return; }
+            if (r.type === 'password' && val.length < 8) { setError(input, 'Password must be at least 8 characters.'); ok = false; return; }
+            if (r.type === 'phone' && !/^[\d\s\+\-\(\)]{7,25}$/.test(val)) { setError(input, 'Enter a valid phone number.'); ok = false; return; }
+            setOk(input);
+        });
+        var terms = form.querySelector('[name="agree_terms"]');
+        if (terms && !terms.checked) { showToast('Please accept the Terms &amp; Conditions to continue.', 'warning', 'Terms Required', 6000); ok = false; }
+        return ok;
+    }
+
+    function applyErrors(form, errors) {
+        Object.keys(errors).forEach(function(field) {
+            var input = form.querySelector('[name="' + field + '"]');
+            var msg   = Array.isArray(errors[field]) ? errors[field][0] : errors[field];
+            if (input) { setError(input, msg); }
+        });
+    }
+
+    function btnLoading(btn) {
+        btn._orig = btn.innerHTML; btn.disabled = true;
+        btn.innerHTML = '<div class="tsl-btn-spinner"></div>Creating your account&hellip;';
+    }
+
+    function btnReset(btn) {
+        btn.disabled = false;
+        btn.innerHTML = btn._orig || 'Create My Account <svg viewBox="0 0 24 24" fill="currentColor" style="width:15px;height:15px"><path d="M13.025 1l-2.847 2.828 6.176 6.176h-16.354v3.992h16.354l-6.176 6.176 2.847 2.828 10.975-11z"/></svg>';
+    }
+
+    function getCsrf() {
+        var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : '';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var form = document.getElementById('tslRegisterForm');
+        var btn  = document.getElementById('tslSubmitBtn');
+        if (!form) return;
+
+        form.querySelectorAll('input').forEach(function(inp){
+            inp.addEventListener('focus', function(){ clearState(inp); });
+        });
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            clearAll(form);
+            if (!validate(form)) {
+                var first = form.querySelector('.tsl-input-error');
+                if (first) first.scrollIntoView({ behavior:'smooth', block:'center' });
+                showToast('Please fix the highlighted fields.', 'error', 'Validation Error');
+                return;
+            }
+            btnLoading(btn);
+            try {
+                var res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCsrf(), 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(form)
+                });
+                var data;
+                try { data = await res.json(); }
+                catch(e) { throw new Error('Unexpected server response. Please try again.'); }
+
+                if (res.ok && data.success) {
+                    showToast(data.message || 'Your account has been created!', 'success', 'Welcome to TSLBRANDS 🎉', 5000);
+                    setTimeout(function(){ window.location.href = data.redirect_url || '/home/'; }, 1800);
+                } else {
+                    if (data.errors && typeof data.errors === 'object') {
+                        var nonField = data.errors.__all__ || data.errors.non_field_errors;
+                        if (nonField) { showToast(Array.isArray(nonField) ? nonField[0] : nonField, 'error', 'Registration Failed'); }
+                        else { showToast('Please review the highlighted fields.', 'error', 'Registration Failed'); }
+                        applyErrors(form, data.errors);
+                        var firstErr = form.querySelector('.tsl-input-error');
+                        if (firstErr) firstErr.scrollIntoView({ behavior:'smooth', block:'center' });
+                    } else { showToast(data.message || 'Something went wrong. Please try again.', 'error'); }
+                    btnReset(btn);
+                }
+            } catch (err) {
+                showToast(err.message || 'Network error. Check your connection.', 'error', 'Connection Error');
+                btnReset(btn);
+            }
+        });
+    });
+
+})();
+</script>
+
+{% endblock contents %}

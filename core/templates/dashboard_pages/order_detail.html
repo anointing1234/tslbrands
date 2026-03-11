@@ -1,0 +1,713 @@
+{% load static %}
+{% load humanize %}
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>Order #{{ order.id }} | TSLBRANDS Customer Portal</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="icon" href="{% static 'assets/img/logo/favicon.ico' %}">
+    <meta name="theme-color" content="#1f6024">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { height: 100%; }
+        body { font-family: 'DM Sans', sans-serif; background: #f0f2f0; color: #111; -webkit-font-smoothing: antialiased; min-height: 100%; overflow-x: hidden; }
+        .tsl-dash-root { display: flex; min-height: 100vh; width: 100%; }
+
+        .tsl-sidebar { width: 240px; min-height: 100vh; background: #fff; border-right: 1px solid #e8ede8; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 100; transition: transform 0.3s ease; }
+        .tsl-sidebar-logo { padding: 22px 20px; border-bottom: 1px solid #f0f4f0; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .tsl-sidebar-logo-mark { width: 36px; height: 36px; background: #fff; border-radius: 10px; border: 1px solid #e8ede8; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+        .tsl-sidebar-logo-mark img { width: 28px; height: 28px; object-fit: contain; display: block; }
+        .tsl-sidebar-logo-text { font-size: 15px; font-weight: 800; color: #111; letter-spacing: -0.3px; line-height: 1.1; }
+        .tsl-sidebar-logo-text span { display: block; font-size: 10px; font-weight: 500; color: #999; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+        .tsl-sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+        .tsl-nav-section-label { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #bbb; padding: 10px 12px 6px; }
+        .tsl-nav-link { display: flex; align-items: center; gap: 11px; padding: 10px 14px; border-radius: 10px; text-decoration: none; color: #666; font-size: 13.5px; font-weight: 500; transition: all 0.18s; position: relative; }
+        .tsl-nav-link svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .tsl-nav-link:hover { background: #f4f8f4; color: #1f6024; }
+        .tsl-nav-link.active { background: #eaf3eb; color: #1f6024; font-weight: 700; }
+        .tsl-nav-link.active::before { content: ''; position: absolute; left: 0; top: 20%; bottom: 20%; width: 3px; background: #1f6024; border-radius: 0 3px 3px 0; }
+        .tsl-nav-badge { margin-left: auto; background: #1f6024; color: #fff; font-size: 10px; font-weight: 700; border-radius: 20px; padding: 2px 7px; min-width: 18px; text-align: center; }
+        .tsl-sidebar-footer { padding: 14px 12px 18px; border-top: 1px solid #f0f4f0; }
+        .tsl-nav-link.logout { color: #e53935; }
+        .tsl-nav-link.logout:hover { background: #fff5f5; color: #c62828; }
+
+        .tsl-main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; width: calc(100% - 240px); overflow-x: hidden; }
+        .tsl-topbar { background: #fff; border-bottom: 1px solid #e8ede8; padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; width: 100%; }
+        .tsl-topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        .tsl-menu-btn { display: none; background: none; border: none; cursor: pointer; padding: 6px; color: #555; border-radius: 8px; transition: background 0.2s; align-items: center; flex-shrink: 0; }
+        .tsl-menu-btn:hover { background: #f4f8f4; }
+        .tsl-menu-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+        .tsl-page-title { font-size: 20px; font-weight: 800; color: #111; letter-spacing: -0.4px; white-space: nowrap; }
+        .tsl-topbar-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+        .tsl-welcome-text { font-size: 13.5px; color: #777; white-space: nowrap; }
+        .tsl-welcome-text strong { color: #111; font-weight: 700; }
+        .tsl-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #a8e6ac, #1f6024); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff; flex-shrink: 0; cursor: pointer; border: 2px solid #e8ede8; transition: border-color 0.2s; user-select: none; overflow: hidden; }
+        .tsl-avatar:hover { border-color: #1f6024; }
+        .tsl-content { padding: 32px; flex: 1; width: 100%; min-width: 0; }
+        .tsl-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 90; }
+        @keyframes tsl-fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Page header */
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; animation: tsl-fadeUp 0.35s ease both; }
+        .page-header-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; }
+        .btn-back { display: inline-flex; align-items: center; gap: 6px; color: #666; font-size: 13px; font-weight: 600; text-decoration: none; background: #fff; border: 1.5px solid #e0e6e0; border-radius: 9px; padding: 7px 13px; transition: all 0.18s; white-space: nowrap; }
+        .btn-back:hover { border-color: #1f6024; color: #1f6024; background: #f4f8f4; }
+        .btn-back svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+        .page-header-title { font-size: 20px; font-weight: 800; color: #111; letter-spacing: -0.3px; }
+        .page-header-title span { font-family: 'DM Mono', monospace; font-size: 16px; color: #1f6024; }
+        .btn-print { display: inline-flex; align-items: center; gap: 6px; color: #555; font-size: 13px; font-weight: 600; background: #fff; border: 1.5px solid #e0e6e0; border-radius: 9px; padding: 7px 14px; cursor: pointer; font-family: inherit; transition: all 0.18s; }
+        .btn-print:hover { border-color: #aaa; color: #111; }
+        .btn-print svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* Badges — all statuses */
+        .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap; }
+        .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+        .badge-pending        { background: #fff3e0; color: #e65100; }   .badge-pending::before        { background: #e65100; }
+        .badge-paid           { background: #eaf3eb; color: #1f6024; }   .badge-paid::before           { background: #1f6024; }
+        .badge-payment-failed { background: #fde8e8; color: #c62828; }   .badge-payment-failed::before { background: #c62828; }
+        .badge-processing     { background: #e3f2fd; color: #1565c0; }   .badge-processing::before     { background: #1565c0; }
+        .badge-printing       { background: #f3e5f5; color: #6a1b9a; }   .badge-printing::before       { background: #6a1b9a; }
+        .badge-completed      { background: #eaf3eb; color: #1f6024; }   .badge-completed::before      { background: #1f6024; }
+        .badge-cancelled      { background: #fde8e8; color: #c62828; }   .badge-cancelled::before      { background: #c62828; }
+
+        /* Grid */
+        .order-grid { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+        .order-grid-left { display: flex; flex-direction: column; gap: 20px; }
+        .order-grid-right { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 84px; }
+
+        /* Cards */
+        .od-card { background: #fff; border: 1px solid #e8ede8; border-radius: 14px; overflow: hidden; animation: tsl-fadeUp 0.4s ease both; }
+        .od-card:nth-child(2) { animation-delay: 0.06s; }
+        .od-card:nth-child(3) { animation-delay: 0.12s; }
+        .od-card:nth-child(4) { animation-delay: 0.18s; }
+        .od-card-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid #f0f4f0; }
+        .od-card-title { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 700; color: #111; }
+        .od-card-title svg { width: 15px; height: 15px; stroke: #1f6024; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .od-card-body { padding: 20px 22px; }
+
+        /* Items table */
+        .items-table { width: 100%; border-collapse: collapse; }
+        .items-table thead tr { border-bottom: 1px solid #f0f4f0; }
+        .items-table th { font-size: 10.5px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: #bbb; padding: 0 0 10px; text-align: left; }
+        .items-table th:last-child { text-align: right; }
+        .items-table tbody tr { border-bottom: 1px solid #f8faf8; }
+        .items-table tbody tr:last-child { border-bottom: none; }
+        .items-table td { padding: 13px 0; vertical-align: middle; font-size: 13.5px; color: #333; }
+        .items-table td:last-child { text-align: right; }
+        .item-num { width: 26px; height: 26px; background: #eaf3eb; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #1f6024; font-family: 'DM Mono', monospace; }
+        .item-name { font-weight: 600; color: #111; font-size: 13.5px; }
+        .item-variant { font-size: 11.5px; color: #aaa; margin-top: 2px; font-weight: 400; }
+        .item-price { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 600; color: #111; }
+        .item-unit-price { font-size: 11.5px; color: #bbb; margin-top: 2px; }
+
+        /* Totals */
+        .totals-block { border-top: 1px solid #f0f4f0; padding-top: 16px; margin-top: 4px; }
+        .totals-row { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; color: #666; padding: 5px 0; }
+        .totals-row strong { color: #222; }
+        .totals-grand { border-top: 2px solid #e8ede8; margin-top: 10px; padding-top: 12px; font-size: 15px; font-weight: 800; color: #111; display: flex; justify-content: space-between; align-items: center; }
+        .totals-grand span { font-family: 'DM Mono', monospace; color: #1f6024; font-size: 17px; }
+
+        /* Detail grid */
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+        .detail-item label { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: #bbb; margin-bottom: 4px; }
+        .detail-item p { font-size: 13.5px; color: #333; font-weight: 500; margin: 0; line-height: 1.5; }
+        .detail-full { grid-column: 1 / -1; }
+
+        /* Payment */
+        .payment-method-badge { display: inline-flex; align-items: center; gap: 8px; background: #eaf3eb; border: 1.5px solid #b8deba; border-radius: 9px; padding: 8px 14px; font-size: 13px; font-weight: 700; color: #1f6024; }
+        .payment-method-badge svg { width: 15px; height: 15px; stroke: #1f6024; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .payment-notice { margin-top: 14px; background: #fffbf0; border: 1.5px solid #f0d060; border-radius: 10px; padding: 14px 16px; }
+        .payment-notice-title { font-size: 12px; font-weight: 700; color: #b8860b; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .payment-notice-title svg { width: 13px; height: 13px; stroke: #b8860b; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .payment-notice ul { padding-left: 16px; font-size: 12.5px; color: #666; line-height: 1.9; margin: 0; }
+        .payment-notice strong { color: #444; }
+
+        /* Payment confirmed block */
+        .payment-confirmed { margin-top: 14px; background: #eaf3eb; border: 1.5px solid #b8deba; border-radius: 10px; padding: 14px 16px; }
+        .payment-confirmed-title { font-size: 12px; font-weight: 700; color: #1f6024; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .payment-confirmed-title svg { width: 13px; height: 13px; stroke: #1f6024; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+        .payment-confirmed ul { padding-left: 16px; font-size: 12.5px; color: #444; line-height: 1.9; margin: 0; }
+
+        /* Payment failed block */
+        .payment-failed { margin-top: 14px; background: #fff5f5; border: 1.5px solid #f5c6c6; border-radius: 10px; padding: 14px 16px; }
+        .payment-failed-title { font-size: 12px; font-weight: 700; color: #c62828; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .payment-failed-title svg { width: 13px; height: 13px; stroke: #c62828; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .payment-failed ul { padding-left: 16px; font-size: 12.5px; color: #666; line-height: 1.9; margin: 0; }
+        .btn-retry { display: inline-flex; align-items: center; gap: 6px; background: #c62828; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; margin-top: 12px; font-family: inherit; transition: background 0.18s; }
+        .btn-retry:hover { background: #9b1b1b; }
+
+        /* Meta chips */
+        .meta-chip { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #f0f4f0; font-size: 13px; gap: 12px; }
+        .meta-chip:last-child { border-bottom: none; padding-bottom: 0; }
+        .meta-chip:first-child { padding-top: 0; }
+        .meta-chip-label { color: #aaa; font-weight: 500; flex-shrink: 0; }
+        .meta-chip-value { font-weight: 700; color: #111; text-align: right; }
+        .meta-chip-value.mono { font-family: 'DM Mono', monospace; font-size: 11px; color: #1f6024; word-break: break-all; }
+
+        /* Timeline */
+        .timeline { display: flex; flex-direction: column; }
+        .timeline-step { display: flex; gap: 14px; position: relative; }
+        .timeline-step:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 28px; width: 2px; bottom: -2px; background: #e8ede8; }
+        .timeline-step.done::after { background: #1f6024; }
+        .timeline-step.failed::after { background: #e8ede8; }
+        .timeline-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #e0e6e0; background: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+        .timeline-step.done    .timeline-dot { border-color: #1f6024; background: #1f6024; }
+        .timeline-step.current .timeline-dot { border-color: #1f6024; background: #fff; box-shadow: 0 0 0 3px rgba(31,96,36,0.15); }
+        .timeline-step.failed  .timeline-dot { border-color: #c62828; background: #c62828; }
+        .timeline-dot svg { width: 12px; height: 12px; stroke: #fff; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+        .timeline-step.current .timeline-dot svg { stroke: #1f6024; }
+        .timeline-step:not(.done):not(.current):not(.failed) .timeline-dot svg { stroke: #ccc; }
+        .timeline-body { padding-bottom: 20px; flex: 1; }
+        .timeline-step:last-child .timeline-body { padding-bottom: 0; }
+        .timeline-label { font-size: 13px; font-weight: 700; color: #111; margin-bottom: 2px; }
+        .timeline-step:not(.done):not(.current):not(.failed) .timeline-label { color: #bbb; }
+        .timeline-step.failed .timeline-label { color: #c62828; }
+        .timeline-desc { font-size: 12px; color: #aaa; line-height: 1.5; }
+        .timeline-step.done    .timeline-desc { color: #888; }
+        .timeline-step.current .timeline-desc { color: #1f6024; font-weight: 500; }
+        .timeline-step.failed  .timeline-desc { color: #c62828; }
+
+        /* Notes */
+        .notes-box { background: #f8faf8; border-left: 3px solid #1f6024; border-radius: 0 8px 8px 0; padding: 12px 16px; font-size: 13px; color: #555; line-height: 1.6; }
+
+        /* Paystack channel chip */
+        .channel-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; background: #f0f4ff; color: #1565c0; border-radius: 6px; padding: 2px 8px; margin-left: 8px; }
+
+        /* Responsive */
+        @media (max-width: 1024px) { .order-grid { grid-template-columns: 1fr; } .order-grid-right { position: static; } }
+        @media (max-width: 768px) {
+            .tsl-sidebar { transform: translateX(-100%); }
+            .tsl-sidebar.open { transform: translateX(0); box-shadow: 4px 0 30px rgba(0,0,0,0.12); }
+            .tsl-overlay.open { display: block; }
+            .tsl-main { margin-left: 0; width: 100%; }
+            .tsl-menu-btn { display: flex; }
+            .tsl-topbar { padding: 0 16px; height: 56px; }
+            .tsl-welcome-text { display: none; }
+            .tsl-content { padding: 16px; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .detail-full { grid-column: 1; }
+        }
+        @media (max-width: 480px) { .tsl-content { padding: 12px; } }
+        @media print {
+            .tsl-sidebar, .tsl-topbar, .tsl-overlay, .btn-back, .btn-print { display: none !important; }
+            .tsl-main { margin-left: 0 !important; width: 100% !important; }
+            .tsl-content { padding: 16px !important; }
+            .order-grid { grid-template-columns: 1fr !important; }
+            .order-grid-right { position: static !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="tsl-dash-root">
+
+    <aside class="tsl-sidebar" id="tslSidebar">
+        <a href="/" class="tsl-sidebar-logo">
+            <div class="tsl-sidebar-logo-mark"><img src="{% static 'assets/img/logo/logo.png' %}" alt="TSLBRANDS"></div>
+            <div class="tsl-sidebar-logo-text">TSLBRANDS<span>Customer Portal</span></div>
+        </a>
+        <nav class="tsl-sidebar-nav">
+            <div class="tsl-nav-section-label">Main</div>
+            <a href="/dashboard/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
+            <a href="/dashboard/profile/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Profile
+            </a>
+            <a href="/dashboard/orders/" class="tsl-nav-link active">
+                <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                Orders
+            </a>
+            <a href="/dashboard/uploads/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                Upload History
+            </a>
+            <div class="tsl-nav-section-label" style="margin-top:8px;">Account</div>
+            <a href="/dashboard/security/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Security
+            </a>
+        </nav>
+        <div class="tsl-sidebar-footer">
+            <a href="/logout/" class="tsl-nav-link logout">
+                <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <div class="tsl-overlay" id="tslOverlay"></div>
+
+    <div class="tsl-main">
+        <header class="tsl-topbar">
+            <div class="tsl-topbar-left">
+                <button class="tsl-menu-btn" id="tslMenuBtn" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <span class="tsl-page-title">Order Detail</span>
+            </div>
+            <div class="tsl-topbar-right">
+                <span class="tsl-welcome-text">Welcome, <strong>{{ user.full_name }}</strong></span>
+                <div class="tsl-avatar" title="{{ user.full_name }}">{{ user.initials }}</div>
+            </div>
+        </header>
+
+        <div class="tsl-content">
+
+            <!-- Page header -->
+            <div class="page-header">
+                <div class="page-header-left">
+                    <a href="/dashboard/orders/" class="btn-back">
+                        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                        Orders
+                    </a>
+                    <h1 class="page-header-title">Order <span>#{{ order.id|truncatechars:13 }}</span></h1>
+                    {% if order.status == 'pending' %}        <span class="badge badge-pending">Pending</span>
+                    {% elif order.status == 'paid' %}         <span class="badge badge-paid">Paid</span>
+                    {% elif order.status == 'payment_failed' %}<span class="badge badge-payment-failed">Payment Failed</span>
+                    {% elif order.status == 'processing' %}   <span class="badge badge-processing">Processing</span>
+                    {% elif order.status == 'printing' %}     <span class="badge badge-printing">Printing</span>
+                    {% elif order.status == 'completed' %}    <span class="badge badge-completed">Completed</span>
+                    {% elif order.status == 'cancelled' %}    <span class="badge badge-cancelled">Cancelled</span>
+                    {% endif %}
+                </div>
+                <button class="btn-print" onclick="window.print()">
+                    <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    Print
+                </button>
+            </div>
+
+            <div class="order-grid">
+
+                <!-- LEFT -->
+                <div class="order-grid-left">
+
+                    <!-- Items -->
+                    <div class="od-card">
+                        <div class="od-card-header">
+                            <div class="od-card-title">
+                                <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                                Items Ordered
+                            </div>
+                            <span style="font-size:12px;color:#aaa;font-weight:600;">{{ order.items.count }} item{{ order.items.count|pluralize }}</span>
+                        </div>
+                        <div class="od-card-body">
+                            <table class="items-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:32px;"></th>
+                                        <th>Product</th>
+                                        <th style="text-align:center;">Qty</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in order.items.all %}
+                                    <tr>
+                                        <td><span class="item-num">{{ forloop.counter }}</span></td>
+                                        <td>
+                                            <div class="item-name">{{ item.product_name }}</div>
+                                            {% if item.variant_size or item.variant_color %}
+                                            <div class="item-variant">
+                                                {% if item.variant_size %}{{ item.variant_size }}{% endif %}
+                                                {% if item.variant_size and item.variant_color %} · {% endif %}
+                                                {% if item.variant_color %}{{ item.variant_color }}{% endif %}
+                                            </div>
+                                            {% endif %}
+                                            <div class="item-unit-price">₦{{ item.price|floatformat:0|intcomma }} each</div>
+                                        </td>
+                                        <td style="text-align:center;">
+                                            <span style="font-family:'DM Mono',monospace;font-weight:600;font-size:13px;">{{ item.quantity }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="item-price">₦{{ item.price|floatformat:0|intcomma }}</div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            <div class="totals-block">
+                                <div class="totals-row">
+                                    <span>Subtotal</span>
+                                    <strong>₦{{ order.total_amount|floatformat:0|intcomma }}</strong>
+                                </div>
+                                <div class="totals-row">
+                                    <span>Delivery fee</span>
+                                    <span style="color:#aaa;font-size:12.5px;">To be communicated</span>
+                                </div>
+                                <div class="totals-grand">
+                                    <span>Order Total</span>
+                                    <span>₦{{ order.total_amount|floatformat:0|intcomma }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Billing -->
+                    <div class="od-card">
+                        <div class="od-card-header">
+                            <div class="od-card-title">
+                                <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                Billing Details
+                            </div>
+                        </div>
+                        <div class="od-card-body">
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <label>Full Name</label>
+                                    <p>{{ order.full_name }}</p>
+                                </div>
+                                <div class="detail-item">
+                                    <label>Email</label>
+                                    <p>{{ order.email }}</p>
+                                </div>
+                                <div class="detail-item">
+                                    <label>Phone</label>
+                                    <p>{{ order.phone }}</p>
+                                </div>
+                                {% if order.company %}
+                                <div class="detail-item">
+                                    <label>Company</label>
+                                    <p>{{ order.company }}</p>
+                                </div>
+                                {% endif %}
+                                <div class="detail-item detail-full">
+                                    <label>Address</label>
+                                    <p>{{ order.address }}{% if order.address2 %}, {{ order.address2 }}{% endif %}<br>{{ order.city }}, {{ order.state }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping (if different) -->
+                    {% if order.ship_different %}
+                    <div class="od-card">
+                        <div class="od-card-header">
+                            <div class="od-card-title">
+                                <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                                Shipping Address
+                            </div>
+                            <span style="font-size:11px;background:#eaf3eb;color:#1f6024;font-weight:700;padding:3px 9px;border-radius:20px;">Different address</span>
+                        </div>
+                        <div class="od-card-body">
+                            <div class="detail-grid">
+                                <div class="detail-item detail-full">
+                                    <label>Deliver To</label>
+                                    <p>{{ order.ship_address }}{% if order.ship_address2 %}, {{ order.ship_address2 }}{% endif %}<br>{{ order.ship_city }}, {{ order.ship_state }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Notes -->
+                    {% if order.order_notes %}
+                    <div class="od-card">
+                        <div class="od-card-header">
+                            <div class="od-card-title">
+                                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                Order Notes
+                            </div>
+                        </div>
+                        <div class="od-card-body">
+                            <div class="notes-box">{{ order.order_notes }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- RIGHT -->
+                <div class="order-grid-right">
+
+                    <!-- Order info -->
+                    <div class="od-card">
+                        <div class="od-card-header">
+                            <div class="od-card-title">
+                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                Order Info
+                            </div>
+                        </div>
+                        <div class="od-card-body">
+                            <div class="meta-chip">
+                                <span class="meta-chip-label">Order ID</span>
+                                <span class="meta-chip-value mono">{{ order.id }}</span>
+                            </div>
+                            <div class="meta-chip">
+                                <span class="meta-chip-label">Placed</span>
+                                <span class="meta-chip-value">{{ order.created_at|date:"d M Y, g:i A" }}</span>
+                            </div>
+                            <div class="meta-chip">
+                                <span class="meta-chip-label">Status</span>
+                                <span class="meta-chip-value">
+                                    {% if order.status == 'pending' %}        <span class="badge badge-pending">Pending</span>
+                                    {% elif order.status == 'paid' %}         <span class="badge badge-paid">Paid</span>
+                                    {% elif order.status == 'payment_failed' %}<span class="badge badge-payment-failed">Payment Failed</span>
+                                    {% elif order.status == 'processing' %}   <span class="badge badge-processing">Processing</span>
+                                    {% elif order.status == 'printing' %}     <span class="badge badge-printing">Printing</span>
+                                    {% elif order.status == 'completed' %}    <span class="badge badge-completed">Completed</span>
+                                    {% elif order.status == 'cancelled' %}    <span class="badge badge-cancelled">Cancelled</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="meta-chip">
+                                <span class="meta-chip-label">Total</span>
+                                <span class="meta-chip-value" style="font-family:'DM Mono',monospace;color:#1f6024;">₦{{ order.total_amount|floatformat:0|intcomma }}</span>
+                            </div>
+                            {% if order.paystack_ref %}
+                            <div class="meta-chip">
+                                <span class="meta-chip-label">Ref</span>
+                                <span class="meta-chip-value mono">{{ order.paystack_ref }}</span>
+                            </div>
+                            {% endif %}
+                            {% if order.paystack_channel %}
+                            <div class="meta-chip">
+                                <span class="meta-chip-label">Channel</span>
+                                <span class="meta-chip-value" style="text-transform:capitalize;">{{ order.paystack_channel }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Payment card -->
+                    <div class="od-card">
+                        <div class="od-card-header">
+                            <div class="od-card-title">
+                                <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                                Payment
+                            </div>
+                        </div>
+                        <div class="od-card-body">
+
+                            {% if order.payment_method == 'paystack' %}
+                                <!-- Card / USSD / Mobile Money via Paystack -->
+                                <div class="payment-method-badge">
+                                    <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                                    Card / USSD / Mobile Money
+                                </div>
+                                {% if order.status == 'paid' %}
+                                <div class="payment-confirmed">
+                                    <div class="payment-confirmed-title">
+                                        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                                        Payment Confirmed
+                                    </div>
+                                    <ul>
+                                        <li>Payment of <strong>₦{{ order.total_amount|floatformat:0|intcomma }}</strong> received.</li>
+                                        {% if order.paystack_paid_at %}<li>Paid at: <strong>{{ order.paystack_paid_at }}</strong></li>{% endif %}
+                                        <li>Your order is now being processed.</li>
+                                    </ul>
+                                </div>
+                                {% elif order.status == 'payment_failed' %}
+                                <div class="payment-failed">
+                                    <div class="payment-failed-title">
+                                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                        Payment Failed
+                                    </div>
+                                    <ul>
+                                        <li>Your payment could not be completed.</li>
+                                        <li>No amount was deducted from your account.</li>
+                                        <li>Please try again or use a different method.</li>
+                                    </ul>
+                                    <a href="/checkout/" class="btn-retry">Try Again</a>
+                                </div>
+                                {% else %}
+                                <div class="payment-notice">
+                                    <div class="payment-notice-title">
+                                        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                        Awaiting Payment
+                                    </div>
+                                    <ul>
+                                        <li>Complete your payment via the Paystack page.</li>
+                                        <li>Your order will be confirmed automatically once paid.</li>
+                                    </ul>
+                                </div>
+                                {% endif %}
+
+                            {% elif order.payment_method == 'bank' %}
+                                <!-- Bank Transfer via Paystack virtual account -->
+                                <div class="payment-method-badge">
+                                    <svg viewBox="0 0 24 24"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
+                                    Bank Transfer (Paystack)
+                                </div>
+                                {% if order.status == 'paid' %}
+                                <div class="payment-confirmed">
+                                    <div class="payment-confirmed-title">
+                                        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                                        Transfer Confirmed
+                                    </div>
+                                    <ul>
+                                        <li>Bank transfer of <strong>₦{{ order.total_amount|floatformat:0|intcomma }}</strong> received.</li>
+                                        {% if order.paystack_paid_at %}<li>Confirmed at: <strong>{{ order.paystack_paid_at }}</strong></li>{% endif %}
+                                        <li>Your order is now being processed.</li>
+                                    </ul>
+                                </div>
+                                {% elif order.status == 'payment_failed' %}
+                                <div class="payment-failed">
+                                    <div class="payment-failed-title">
+                                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                        Transfer Not Received
+                                    </div>
+                                    <ul>
+                                        <li>We could not confirm your bank transfer.</li>
+                                        <li>Please try again or contact support.</li>
+                                    </ul>
+                                    <a href="/checkout/" class="btn-retry">Try Again</a>
+                                </div>
+                                {% else %}
+                                <div class="payment-notice">
+                                    <div class="payment-notice-title">
+                                        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                        Awaiting Transfer
+                                    </div>
+                                    <ul>
+                                        <li>Transfer exactly <strong>₦{{ order.total_amount|floatformat:0|intcomma }}</strong> to the virtual account provided by Paystack.</li>
+                                        <li>Your order confirms automatically once received.</li>
+                                    </ul>
+                                </div>
+                                {% endif %}
+
+                            {% elif order.payment_method == 'cod' %}
+                                <!-- Pay on Delivery -->
+                                <div class="payment-method-badge">
+                                    <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                    Pay on Delivery
+                                </div>
+                                <div class="payment-notice">
+                                    <div class="payment-notice-title">
+                                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                        Reminder
+                                    </div>
+                                    <ul>
+                                        <li>Have <strong>₦{{ order.total_amount|floatformat:0|intcomma }}</strong> ready on delivery.</li>
+                                        <li>Pay the delivery agent directly on arrival.</li>
+                                    </ul>
+                                </div>
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                    <!-- Timeline — updated to include paid / payment_failed steps -->
+                    <div class="od-card">
+                        <div class="od-card-header">
+                            <div class="od-card-title">
+                                <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                Order Progress
+                            </div>
+                        </div>
+                        <div class="od-card-body">
+                            <div class="timeline">
+                                {% with s=order.status %}
+
+                                <!-- Step 1: Order Placed — always done -->
+                                <div class="timeline-step done">
+                                    <div class="timeline-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                                    <div class="timeline-body">
+                                        <div class="timeline-label">Order Placed</div>
+                                        <div class="timeline-desc">{{ order.created_at|date:"d M Y, g:i A" }}</div>
+                                    </div>
+                                </div>
+
+                                <!-- Step 2: Payment -->
+                                {% if s == 'payment_failed' %}
+                                <div class="timeline-step failed">
+                                    <div class="timeline-dot">
+                                        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                    </div>
+                                    <div class="timeline-body">
+                                        <div class="timeline-label">Payment Failed</div>
+                                        <div class="timeline-desc">Payment could not be completed</div>
+                                    </div>
+                                </div>
+                                {% elif s == 'pending' %}
+                                <div class="timeline-step current">
+                                    <div class="timeline-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                                    <div class="timeline-body">
+                                        <div class="timeline-label">Awaiting Payment</div>
+                                        <div class="timeline-desc">Complete your payment to proceed</div>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <div class="timeline-step done">
+                                    <div class="timeline-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                                    <div class="timeline-body">
+                                        <div class="timeline-label">Payment Confirmed</div>
+                                        <div class="timeline-desc">
+                                            {% if order.paystack_paid_at %}{{ order.paystack_paid_at }}{% else %}Payment received{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                <!-- Step 3: Processing -->
+                                {% if s != 'payment_failed' %}
+                                <div class="timeline-step {% if s == 'processing' %}current{% elif s == 'printing' or s == 'completed' %}done{% endif %}">
+                                    <div class="timeline-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                                    <div class="timeline-body">
+                                        <div class="timeline-label">Processing</div>
+                                        <div class="timeline-desc">
+                                            {% if s == 'processing' %}Your order is being prepared
+                                            {% elif s == 'printing' or s == 'completed' %}Processed successfully
+                                            {% else %}Awaiting payment confirmation{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Step 4: Printing -->
+                                <div class="timeline-step {% if s == 'printing' %}current{% elif s == 'completed' %}done{% endif %}">
+                                    <div class="timeline-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                                    <div class="timeline-body">
+                                        <div class="timeline-label">Printing</div>
+                                        <div class="timeline-desc">
+                                            {% if s == 'printing' %}Your items are being printed
+                                            {% elif s == 'completed' %}Printing complete
+                                            {% else %}Pending{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Step 5: Completed -->
+                                <div class="timeline-step {% if s == 'completed' %}done{% endif %}">
+                                    <div class="timeline-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                                    <div class="timeline-body">
+                                        <div class="timeline-label">Completed</div>
+                                        <div class="timeline-desc">
+                                            {% if s == 'completed' %}Order delivered successfully
+                                            {% else %}Awaiting completion{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                {% endwith %}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var sidebar = document.getElementById('tslSidebar');
+    var overlay = document.getElementById('tslOverlay');
+    var menuBtn = document.getElementById('tslMenuBtn');
+    function openSidebar()  { sidebar.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('open'); document.body.style.overflow = ''; }
+    if (menuBtn) menuBtn.addEventListener('click', openSidebar);
+    if (overlay) overlay.addEventListener('click', closeSidebar);
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeSidebar(); });
+})();
+</script>
+</body>
+</html>

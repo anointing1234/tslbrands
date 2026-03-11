@@ -1,0 +1,369 @@
+{% load static %}
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>Upload History | TSLBRANDS Customer Portal</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="{% static 'assets/img/logo/favicon.ico' %}">
+    <meta name="theme-color" content="#1f6024">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+        body { font-family: 'DM Sans', sans-serif; background: #f0f2f0; color: #111; -webkit-font-smoothing: antialiased; }
+        .tsl-dash-root { display: flex; min-height: 100vh; }
+
+        /* ── Sidebar ─────────────────────────────────────── */
+        .tsl-sidebar { width: 240px; min-height: 100vh; background: #fff; border-right: 1px solid #e8ede8; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 100; transition: transform 0.3s ease; }
+        .tsl-sidebar-logo { padding: 22px 20px; border-bottom: 1px solid #f0f4f0; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .tsl-sidebar-logo-mark { width: 36px; height: 36px; background: #fff; border-radius: 10px; border: 1px solid #e8ede8; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+        .tsl-sidebar-logo-mark img { width: 28px; height: 28px; object-fit: contain; display: block; }
+        .tsl-sidebar-logo-text { font-size: 15px; font-weight: 800; color: #111; letter-spacing: -0.3px; line-height: 1.1; }
+        .tsl-sidebar-logo-text span { display: block; font-size: 10px; font-weight: 500; color: #999; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+        .tsl-sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+        .tsl-nav-section-label { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #bbb; padding: 10px 12px 6px; }
+        .tsl-nav-link { display: flex; align-items: center; gap: 11px; padding: 10px 14px; border-radius: 10px; text-decoration: none; color: #666; font-size: 13.5px; font-weight: 500; transition: all 0.18s; position: relative; }
+        .tsl-nav-link svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .tsl-nav-link:hover { background: #f4f8f4; color: #1f6024; }
+        .tsl-nav-link.active { background: #eaf3eb; color: #1f6024; font-weight: 700; }
+        .tsl-nav-link.active::before { content: ''; position: absolute; left: 0; top: 20%; bottom: 20%; width: 3px; background: #1f6024; border-radius: 0 3px 3px 0; }
+        .tsl-nav-badge { margin-left: auto; background: #1f6024; color: #fff; font-size: 10px; font-weight: 700; border-radius: 20px; padding: 2px 7px; min-width: 18px; text-align: center; }
+        .tsl-sidebar-footer { padding: 14px 12px 18px; border-top: 1px solid #f0f4f0; }
+        .tsl-nav-link.logout { color: #e53935; }
+        .tsl-nav-link.logout:hover { background: #fff5f5; color: #c62828; }
+
+        /* ── Main ────────────────────────────────────────── */
+        .tsl-main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        .tsl-topbar { background: #fff; border-bottom: 1px solid #e8ede8; padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+        .tsl-topbar-left { display: flex; align-items: center; gap: 14px; }
+        .tsl-menu-btn { display: none; background: none; border: none; cursor: pointer; padding: 6px; color: #555; border-radius: 8px; transition: background 0.2s; align-items: center; }
+        .tsl-menu-btn:hover { background: #f4f8f4; }
+        .tsl-menu-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+        .tsl-page-title { font-size: 20px; font-weight: 800; color: #111; letter-spacing: -0.4px; }
+        .tsl-topbar-right { display: flex; align-items: center; gap: 14px; }
+        .tsl-welcome-text { font-size: 13.5px; color: #777; }
+        .tsl-welcome-text strong { color: #111; font-weight: 700; }
+        .tsl-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #a8e6ac, #1f6024); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff; flex-shrink: 0; cursor: pointer; border: 2px solid #e8ede8; transition: border-color 0.2s; user-select: none; }
+        .tsl-avatar:hover { border-color: #1f6024; }
+        .tsl-content { padding: 32px; flex: 1; }
+        .tsl-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 90; }
+
+        @keyframes tsl-fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ── Page toolbar ────────────────────────────────── */
+        .uploads-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; animation: tsl-fadeUp 0.4s ease both; }
+        .uploads-toolbar-left { display: flex; align-items: center; gap: 10px; }
+        .uploads-search { padding: 9px 14px 9px 38px; border: 1.5px solid #e0e6e0; border-radius: 10px; font-size: 13px; font-family: inherit; color: #111; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") no-repeat 12px center; outline: none; width: 220px; transition: border-color 0.2s; }
+        .uploads-search:focus { border-color: #1f6024; }
+        .uploads-filter { padding: 9px 14px; border: 1.5px solid #e0e6e0; border-radius: 10px; font-size: 13px; font-family: inherit; color: #555; background: #fff; outline: none; cursor: pointer; }
+        .uploads-count { font-size: 12.5px; color: #aaa; font-weight: 500; white-space: nowrap; }
+        .uploads-count strong { color: #111; font-weight: 700; }
+
+        /* ── Storage bar ─────────────────────────────────── */
+        .storage-card { background: #fff; border: 1px solid #e8ede8; border-radius: 14px; padding: 18px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 20px; animation: tsl-fadeUp 0.4s ease 0.08s both; }
+        .storage-icon { font-size: 24px; flex-shrink: 0; }
+        .storage-info { flex: 1; }
+        .storage-info-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .storage-label { font-size: 13px; font-weight: 700; color: #333; }
+        .storage-used { font-size: 12px; color: #aaa; font-family: 'DM Mono', monospace; }
+        .storage-track { height: 8px; background: #f0f4f0; border-radius: 99px; overflow: hidden; }
+
+        /* ── storage-fill: NO width here — set via inline style in HTML ── */
+        .storage-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #43a047, #1f6024);
+            border-radius: 99px;
+            width: 0%;                  /* safe default; overridden by inline style */
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Warning colour when > 80% */
+        .storage-fill--warn { background: linear-gradient(90deg, #e65100, #c62828) !important; }
+
+        /* ── Info notice ─────────────────────────────────── */
+        .uploads-notice { background: #f4f8f4; border: 1px solid #d6ecd6; border-radius: 12px; padding: 13px 18px; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; animation: tsl-fadeUp 0.4s ease 0.12s both; }
+        .uploads-notice svg { width: 16px; height: 16px; stroke: #1f6024; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .uploads-notice p { font-size: 12.5px; color: #555; line-height: 1.5; }
+        .uploads-notice p strong { color: #1f6024; }
+
+        /* ── Files grid ──────────────────────────────────── */
+        .uploads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; animation: tsl-fadeUp 0.4s ease 0.16s both; }
+        .upload-card { background: #fff; border: 1px solid #e8ede8; border-radius: 14px; overflow: hidden; transition: box-shadow 0.2s, transform 0.2s; }
+        .upload-card:hover { box-shadow: 0 6px 24px rgba(31,96,36,0.1); transform: translateY(-2px); }
+        .upload-card-thumb { height: 120px; background: #f4f8f4; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+        .upload-card-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .upload-card-thumb-icon { font-size: 36px; }
+        .upload-card-ext { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.55); color: #fff; font-size: 9px; font-weight: 800; letter-spacing: 0.5px; padding: 2px 7px; border-radius: 4px; font-family: 'DM Mono', monospace; text-transform: uppercase; }
+        .upload-card-body { padding: 12px 14px; }
+        .upload-card-name { font-size: 12.5px; font-weight: 700; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+        .upload-card-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+        .upload-card-size { font-size: 11px; color: #aaa; font-family: 'DM Mono', monospace; }
+        .upload-card-date { font-size: 11px; color: #ccc; }
+        .upload-card-context { font-size: 11px; color: #1f6024; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 10px; }
+        .upload-card-actions { padding-top: 10px; border-top: 1px solid #f4f7f4; }
+        .upload-card-download { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 7px; border: 1px solid #e8ede8; border-radius: 8px; background: #fff; font-size: 12px; font-weight: 600; color: #1f6024; text-decoration: none; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+        .upload-card-download svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .upload-card-download:hover { background: #eaf3eb; border-color: #1f6024; }
+
+        /* ── Empty state ─────────────────────────────────── */
+        .uploads-empty { background: #fff; border-radius: 16px; border: 1px solid #e8ede8; padding: 72px 20px; text-align: center; animation: tsl-fadeUp 0.4s ease 0.16s both; }
+        .uploads-empty-icon { font-size: 44px; margin-bottom: 16px; }
+        .uploads-empty h4 { font-size: 16px; font-weight: 700; color: #333; margin-bottom: 6px; }
+        .uploads-empty p { font-size: 13px; color: #aaa; line-height: 1.6; max-width: 320px; margin: 0 auto; }
+
+        /* ── Responsive ──────────────────────────────────── */
+        @media (max-width: 768px) {
+            .tsl-sidebar { transform: translateX(-100%); }
+            .tsl-sidebar.open { transform: translateX(0); box-shadow: 4px 0 30px rgba(0,0,0,0.12); }
+            .tsl-overlay.open { display: block; }
+            .tsl-main { margin-left: 0; }
+            .tsl-menu-btn { display: flex; }
+            .tsl-content { padding: 20px 16px; }
+            .tsl-topbar { padding: 0 16px; }
+            .tsl-welcome-text { display: none; }
+            .uploads-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+            .uploads-toolbar { flex-direction: column; align-items: stretch; }
+            .uploads-search { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="tsl-dash-root">
+
+    <!-- ── Sidebar ──────────────────────────────────────── -->
+    <aside class="tsl-sidebar" id="tslSidebar">
+        <a href="/" class="tsl-sidebar-logo">
+            <div class="tsl-sidebar-logo-mark">
+                <img src="{% static 'assets/img/logo/logo.png' %}" alt="TSLBRANDS">
+            </div>
+            <div class="tsl-sidebar-logo-text">TSLBRANDS<span>Customer Portal</span></div>
+        </a>
+
+        <nav class="tsl-sidebar-nav">
+            <div class="tsl-nav-section-label">Main</div>
+            <a href="/dashboard/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
+            <a href="/dashboard/profile/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Profile
+            </a>
+            <a href="/dashboard/orders/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                Orders
+                {% if orders_pending %}<span class="tsl-nav-badge">{{ orders_pending }}</span>{% endif %}
+            </a>
+            <a href="/dashboard/uploads/" class="tsl-nav-link active">
+                <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                Upload History
+            </a>
+            <div class="tsl-nav-section-label" style="margin-top:8px;">Account</div>
+            <a href="/dashboard/security/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Security
+            </a>
+        </nav>
+
+        <div class="tsl-sidebar-footer">
+            <a href="/logout/" class="tsl-nav-link logout">
+                <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <div class="tsl-overlay" id="tslOverlay"></div>
+
+    <!-- ── Main ─────────────────────────────────────────── -->
+    <div class="tsl-main">
+
+        <header class="tsl-topbar">
+            <div class="tsl-topbar-left">
+                <button class="tsl-menu-btn" id="tslMenuBtn" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24">
+                        <line x1="3" y1="6"  x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <span class="tsl-page-title">Upload History</span>
+            </div>
+            <div class="tsl-topbar-right">
+                <span class="tsl-welcome-text">Welcome, <strong>{{ user.full_name }}</strong></span>
+                <div class="tsl-avatar" title="{{ user.full_name }}">{{ user.initials }}</div>
+            </div>
+        </header>
+
+        <div class="tsl-content">
+
+            <!-- Toolbar -->
+            <div class="uploads-toolbar">
+                <div class="uploads-toolbar-left">
+                    <input class="uploads-search" type="search" placeholder="Search files…" id="fileSearch">
+                    <select class="uploads-filter" id="fileTypeFilter">
+                        <option value="all">All types</option>
+                        <option value="pdf">PDF</option>
+                        <option value="image">Images</option>
+                        <option value="ai">AI / EPS</option>
+                        <option value="psd">PSD</option>
+                    </select>
+                </div>
+                <span class="uploads-count">
+                    <strong>{{ uploads|length }}</strong> file{{ uploads|length|pluralize }} on record
+                </span>
+            </div>
+
+            <!-- Storage bar — width driven by inline style, NOT CSS variable -->
+            <div class="storage-card">
+                <div class="storage-icon">💾</div>
+                <div class="storage-info">
+                    <div class="storage-info-top">
+                        <span class="storage-label">Storage used</span>
+                        <span class="storage-used">{{ storage_used|default:"0 MB" }} of {{ storage_limit|default:"500 MB" }}</span>
+                    </div>
+                    <div class="storage-track">
+                        <div class="storage-fill{% if storage_percent > 80 %} storage-fill--warn{% endif %}"
+                             id="storageFill"
+                             style="width: 0%;"
+                             data-target="{{ storage_percent|default:0 }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info notice -->
+            <div class="uploads-notice">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <p>These are files attached to your orders. To add new design files, please <strong>contact our team</strong> or include them when placing an order.</p>
+            </div>
+
+            <!-- Files grid -->
+            {% if uploads %}
+            <div class="uploads-grid" id="uploadsGrid">
+                {% for file in uploads %}
+                <div class="upload-card"
+                     data-name="{{ file.name|lower }}"
+                     data-type="{{ file.file_type|lower }}">
+
+                    <div class="upload-card-thumb">
+                        {% if file.is_image %}
+                            <img src="{{ file.file.url }}" alt="{{ file.name }}" loading="lazy">
+                        {% else %}
+                            <div class="upload-card-thumb-icon">
+                                {% if file.file_type == 'pdf' %}📄
+                                {% elif file.file_type == 'ai' or file.file_type == 'eps' %}🎨
+                                {% elif file.file_type == 'psd' %}🖼️
+                                {% else %}📎{% endif %}
+                            </div>
+                        {% endif %}
+                        <span class="upload-card-ext">{{ file.file_type }}</span>
+                    </div>
+
+                    <div class="upload-card-body">
+                        <div class="upload-card-name" title="{{ file.name }}">{{ file.name }}</div>
+                        <div class="upload-card-meta">
+                            <span class="upload-card-size">{{ file.size }}</span>
+                            <span class="upload-card-date">{{ file.uploaded_at|date:"d M Y" }}</span>
+                        </div>
+                        {% if file.context_label %}
+                        <div class="upload-card-context" title="{{ file.context_label }}">
+                            {{ file.context_label }}
+                        </div>
+                        {% endif %}
+                        {% if file.note %}
+                        <div style="font-size:11px;color:#888;margin-bottom:10px;
+                                    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+                             title="{{ file.note }}">
+                            {{ file.note }}
+                        </div>
+                        {% endif %}
+                        <div class="upload-card-actions">
+                            <a href="{{ file.file.url }}"
+                               class="upload-card-download"
+                               download="{{ file.name }}">
+                                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                Download
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% else %}
+            <div class="uploads-empty">
+                <div class="uploads-empty-icon">🗂️</div>
+                <h4>No files on your account yet</h4>
+                <p>Design files attached to your orders will appear here. Place an order or contact our team to get started.</p>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    // ── Sidebar toggle ────────────────────────────────────
+    var sidebar = document.getElementById('tslSidebar');
+    var overlay = document.getElementById('tslOverlay');
+    var menuBtn = document.getElementById('tslMenuBtn');
+
+    function openSidebar()  { sidebar.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('open'); document.body.style.overflow = ''; }
+
+    if (menuBtn) menuBtn.addEventListener('click', openSidebar);
+    if (overlay) overlay.addEventListener('click', closeSidebar);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSidebar(); });
+
+    // ── Animate storage bar on load ───────────────────────
+    // Width starts at 0% in CSS, then we animate to the real value
+    // after a short delay so the transition is visible.
+    var fillEl = document.getElementById('storageFill');
+    if (fillEl) {
+        var target = parseFloat(fillEl.dataset.target) || 0;
+        // Small delay ensures the CSS transition fires (element must be painted at 0% first)
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+                fillEl.style.width = Math.min(target, 100) + '%';
+            });
+        });
+    }
+
+    // ── Search ────────────────────────────────────────────
+    var searchInput = document.getElementById('fileSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            var q = this.value.toLowerCase();
+            filterCards(q, document.getElementById('fileTypeFilter').value);
+        });
+    }
+
+    // ── Type filter ───────────────────────────────────────
+    var typeFilter = document.getElementById('fileTypeFilter');
+    if (typeFilter) {
+        typeFilter.addEventListener('change', function () {
+            filterCards(document.getElementById('fileSearch').value.toLowerCase(), this.value);
+        });
+    }
+
+    function filterCards(q, type) {
+        document.querySelectorAll('.upload-card').forEach(function (c) {
+            var nameMatch = c.dataset.name.includes(q);
+            var t = c.dataset.type;
+            var IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'svg', 'webp', 'gif'];
+            var typeMatch  = type === 'all'
+                || t === type
+                || (type === 'image' && IMAGE_EXTS.includes(t));
+            c.style.display = (nameMatch && typeMatch) ? '' : 'none';
+        });
+    }
+})();
+</script>
+</body>
+</html>

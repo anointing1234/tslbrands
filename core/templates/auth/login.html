@@ -1,0 +1,475 @@
+{% extends "base_temp/base/base.html" %}
+{% load static %}
+{% block contents %}
+
+<style>
+    .tp-breadcrumb__title .p-relative {
+        background: #ffffff; border-radius: 50px;
+        padding: 4px 18px 6px; display: inline-block; color:#14640d;
+    }
+    .tp-breadcrumb__area { position: relative; }
+    .tp-breadcrumb__area::before {
+        content: ''; position: absolute; inset: 0;
+        background: rgba(0,0,0,0.55); z-index: 1;
+    }
+    .tp-breadcrumb__area .container { position: relative; z-index: 2; }
+
+    .tsl-login-wrap { padding: 16px 0 16px; background: #f4f6f4; }
+    .tsl-login-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+        background: #fff; border-radius: 16px; overflow: hidden;
+        box-shadow: 0 12px 50px rgba(31,96,36,0.10);
+        max-width: 940px; margin: 0 auto;
+    }
+
+    /* Left */
+    .tsl-login-left {
+        background: #1f6024; padding: 28px 30px;
+        display: flex; flex-direction: column; justify-content: center;
+        position: relative; overflow: hidden;
+    }
+    .tsl-login-left::before {
+        content: ''; position: absolute; width: 280px; height: 280px;
+        border-radius: 50%; border: 1px solid rgba(255,255,255,0.07);
+        top: -100px; right: -100px; pointer-events: none;
+    }
+    .tsl-login-left::after {
+        content: ''; position: absolute; width: 160px; height: 160px;
+        border-radius: 50%; background: rgba(0,0,0,0.07);
+        bottom: -50px; left: -30px; pointer-events: none;
+    }
+    .tsl-login-left .dot { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.15); pointer-events: none; }
+    .tsl-login-left .dot-1 { width: 7px; height: 7px; top: 28%; right: 44px; }
+    .tsl-login-left .dot-2 { width: 4px; height: 4px; top: 55%; right: 90px; }
+    .tsl-login-left .dot-3 { width: 5px; height: 5px; bottom: 30%; left: 36px; }
+    .tsl-login-left-inner { position: relative; z-index: 2; }
+
+    .tsl-login-left h2 {
+        font-size: clamp(18px, 2vw, 24px); font-weight: 800; color: #fff;
+        line-height: 1.22; margin-bottom: 8px; letter-spacing: -0.4px;
+    }
+    .tsl-login-left h2 em { font-style: normal; position: relative; display: inline-block; }
+    .tsl-login-left h2 em::after {
+        content: ''; position: absolute; bottom: 1px; left: 0; right: 0;
+        height: 2px; background: rgba(255,255,255,0.3); border-radius: 2px;
+    }
+    .tsl-login-left p { color: rgba(255,255,255,0.6); font-size: 12.5px; line-height: 1.6; margin-bottom: 16px; max-width: 300px; }
+
+    .tsl-stats-row { display: flex; gap: 0; margin-bottom: 14px; }
+    .tsl-stat { flex: 1; padding: 12px 10px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); text-align: center; }
+    .tsl-stat:first-child { border-radius: 10px 0 0 10px; }
+    .tsl-stat:last-child  { border-radius: 0 10px 10px 0; border-left: none; }
+    .tsl-stat:not(:first-child):not(:last-child) { border-left: none; }
+    .tsl-stat strong { display: block; font-size: 18px; font-weight: 800; color: #fff; line-height: 1; margin-bottom: 3px; }
+    .tsl-stat span { font-size: 10px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+
+    .tsl-quick-links { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+    .tsl-quick-link {
+        display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+        background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.09);
+        border-radius: 9px; text-decoration: none;
+        transition: background 0.2s, border-color 0.2s;
+    }
+    .tsl-quick-link:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.2); }
+    .tsl-ql-icon { width: 28px; height: 28px; border-radius: 7px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+    .tsl-ql-text strong { display: block; color: #fff; font-size: 12px; font-weight: 600; margin-bottom: 0; }
+    .tsl-ql-text span { color: rgba(255,255,255,0.45); font-size: 11px; }
+
+    .tsl-left-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 12px 0; }
+
+    .tsl-test-mini { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px 14px; }
+    .tsl-test-mini p { color: rgba(255,255,255,0.72); font-size: 11.5px; font-style: italic; line-height: 1.55; margin-bottom: 8px; }
+    .tsl-test-author { display: flex; align-items: center; gap: 8px; }
+    .tsl-test-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg,#a8e6ac,#3d9e44); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #1a4d1e; flex-shrink: 0; }
+    .tsl-test-info strong { display: block; color: #fff; font-size: 11.5px; font-weight: 700; }
+    .tsl-test-info span { color: rgba(255,255,255,0.4); font-size: 10.5px; }
+
+    /* Right */
+    .tsl-login-right { background: #fff; padding: 28px 30px; display: flex; flex-direction: column; justify-content: center; }
+
+    .tsl-form-header { margin-bottom: 16px; }
+    .tsl-form-eyebrow {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+        text-transform: uppercase; color: #1f6024; margin-bottom: 6px;
+    }
+    .tsl-form-eyebrow::before { content: ''; display: inline-block; width: 16px; height: 2px; background: #1f6024; border-radius: 2px; }
+    .tsl-form-header h3 { font-size: clamp(18px, 2vw, 22px); font-weight: 800; color: #111; letter-spacing: -0.5px; line-height: 1.2; margin-bottom: 4px; }
+    .tsl-form-header p { font-size: 12px; color: #888; line-height: 1.4; }
+
+    .tsl-field { margin-bottom: 14px; position: relative; }
+    .tsl-field label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #444; margin-bottom: 4px; }
+    .tsl-field label .req { color: #1f6024; margin-left: 2px; }
+    .tsl-field input {
+        width: 100%; height: 42px; padding: 0 44px 0 14px;
+        border: 1.5px solid #e2e8e2; border-radius: 9px;
+        font-size: 13px; color: #111; background: #fafafa; outline: none;
+        transition: border-color 0.25s, box-shadow 0.25s, background 0.2s;
+        font-family: inherit; box-sizing: border-box;
+    }
+    .tsl-field input::placeholder { color: #bbb; font-size: 12.5px; }
+    .tsl-field input:focus { border-color: #1f6024; box-shadow: 0 0 0 3px rgba(31,96,36,0.1); background: #fff; }
+
+    .tsl-field input.tsl-input-error { border-color: #e53935 !important; box-shadow: 0 0 0 3px rgba(229,57,53,0.1) !important; background: #fff8f8 !important; }
+    .tsl-field input.tsl-input-ok   { border-color: #1f6024 !important; box-shadow: 0 0 0 3px rgba(31,96,36,0.08) !important; }
+    .tsl-field-error-msg {
+        display: flex; align-items: center; gap: 4px;
+        color: #e53935; font-size: 10.5px; margin-top: 3px;
+        font-weight: 500; font-family: inherit;
+        animation: tsl-errIn 0.25s ease forwards;
+    }
+    @keyframes tsl-errIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+    .tsl-field-error-msg::before { content: '⚠ '; font-size: 9px; }
+
+    .tsl-input-wrap { position: relative; }
+    .tsl-input-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #bbb; pointer-events: none; display: flex; align-items: center; transition: color 0.2s; }
+    .tsl-input-icon svg { width: 15px; height: 15px; fill: currentColor; }
+    .tsl-field input.has-icon { padding-left: 38px; }
+    .tsl-input-wrap:focus-within .tsl-input-icon { color: #1f6024; }
+
+    .tsl-pw-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; background: none; border: none; padding: 3px; color: #bbb; display: flex; align-items: center; transition: color 0.2s; }
+    .tsl-pw-toggle:hover { color: #1f6024; }
+    .tsl-pw-toggle svg { width: 15px; height: 15px; fill: currentColor; }
+
+    .tsl-form-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+    .tsl-remember { display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12.5px; color: #555; user-select: none; }
+    .tsl-remember input[type="checkbox"] { width: 15px; height: 15px; accent-color: #1f6024; cursor: pointer; }
+    .tsl-forgot { font-size: 12.5px; color: #1f6024; font-weight: 600; text-decoration: none; }
+    .tsl-forgot:hover { text-decoration: underline; }
+
+    .tsl-submit-btn {
+        width: 100%; height: 44px; background: #1f6024; color: #fff;
+        border: none; border-radius: 9px; font-size: 14px; font-weight: 700;
+        letter-spacing: 0.5px; cursor: pointer; transition: all 0.3s;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        font-family: inherit; position: relative; overflow: hidden; margin-bottom: 14px;
+    }
+    .tsl-submit-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg,rgba(255,255,255,0.08) 0%,transparent 60%); pointer-events: none; }
+    .tsl-submit-btn:hover { background: #174d1b; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(31,96,36,0.3); }
+    .tsl-submit-btn:active { transform: translateY(0); }
+    .tsl-submit-btn svg { width: 15px; height: 15px; fill: currentColor; }
+    .tsl-submit-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+    .tsl-btn-spinner { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: tsl-spin 0.7s linear infinite; flex-shrink: 0; }
+    @keyframes tsl-spin { to { transform: rotate(360deg); } }
+
+    .tsl-reg-link { text-align: center; font-size: 12.5px; color: #888; }
+    .tsl-reg-link a { color: #1f6024; font-weight: 700; text-decoration: none; }
+    .tsl-reg-link a:hover { text-decoration: underline; }
+
+    /* Toast */
+    #tsl-toast-container { position: fixed; top: 24px; right: 24px; z-index: 99999; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
+    .tsl-toast { pointer-events: all; min-width: 300px; max-width: 400px; background: #fff; border-radius: 14px; box-shadow: 0 8px 40px rgba(0,0,0,0.13),0 2px 8px rgba(0,0,0,0.06); display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-left: 4px solid #ccc; transform: translateX(calc(100% + 40px)); opacity: 0; transition: transform 0.42s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s ease; will-change: transform,opacity; position: relative; overflow: hidden; }
+    .tsl-toast.show { transform: translateX(0); opacity: 1; }
+    .tsl-toast.hide { transform: translateX(calc(100% + 40px)); opacity: 0; transition: transform 0.32s cubic-bezier(0.4,0,1,1),opacity 0.22s ease; }
+    .tsl-toast--success { border-left-color: #1f6024; }
+    .tsl-toast--error   { border-left-color: #e53935; }
+    .tsl-toast--warning { border-left-color: #f57f17; }
+    .tsl-toast--info    { border-left-color: #1565c0; }
+    .tsl-toast__icon { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; font-weight: 800; }
+    .tsl-toast--success .tsl-toast__icon { background: #e8f5e9; color: #1f6024; }
+    .tsl-toast--error   .tsl-toast__icon { background: #ffebee; color: #e53935; }
+    .tsl-toast--warning .tsl-toast__icon { background: #fff8e1; color: #f57f17; }
+    .tsl-toast--info    .tsl-toast__icon { background: #e3f2fd; color: #1565c0; }
+    .tsl-toast__body { flex: 1; min-width: 0; }
+    .tsl-toast__title { font-size: 13px; font-weight: 700; color: #111; margin-bottom: 2px; font-family: inherit; }
+    .tsl-toast__msg   { font-size: 12px; color: #666; line-height: 1.5; font-family: inherit; }
+    .tsl-toast__close { background: none; border: none; cursor: pointer; color: #ccc; padding: 0; font-size: 14px; line-height: 1; align-self: flex-start; flex-shrink: 0; transition: color 0.2s; }
+    .tsl-toast__close:hover { color: #555; }
+    .tsl-toast__bar { position: absolute; bottom: 0; left: 0; height: 3px; opacity: 0.3; animation: tsl-bar linear forwards; }
+    .tsl-toast--success .tsl-toast__bar { background: #1f6024; }
+    .tsl-toast--error   .tsl-toast__bar { background: #e53935; }
+    .tsl-toast--warning .tsl-toast__bar { background: #f57f17; }
+    .tsl-toast--info    .tsl-toast__bar { background: #1565c0; }
+    @keyframes tsl-bar { from { width: 100%; } to { width: 0%; } }
+
+    @media (max-width: 860px) {
+        .tsl-login-grid { grid-template-columns: 1fr; max-width: 480px; }
+        .tsl-login-left { padding: 24px 24px; }
+        .tsl-login-right { padding: 24px 24px; }
+        .tsl-stats-row, .tsl-quick-links, .tsl-test-mini { display: none; }
+    }
+    @media (max-width: 520px) {
+        .tsl-login-right { padding: 20px 18px; }
+        .tsl-login-left  { padding: 20px 18px; }
+        .tsl-form-meta { flex-direction: column; align-items: flex-start; }
+        #tsl-toast-container { top: 12px; right: 12px; left: 12px; }
+        .tsl-toast { min-width: unset; max-width: 100%; }
+    }
+</style>
+
+<div id="tsl-toast-container"></div>
+
+<main>
+
+    <div class="tp-breadcrumb__area fix tp-breadcrumb-height" data-background="{% static 'assets/img/cta/text_bg.png' %}">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="tp-breadcrumb__content text-center z-index-5">
+                        <div class="tp-breadcrumb__list">
+                            <span><a href="index.html">Home </a></span>
+                            <span class="dvdr">. login</span>
+                        </div>
+                        <h3 class="tp-breadcrumb__title text-white">Welcome <span class="p-relative z-index-5">Back</span></h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tsl-login-wrap">
+        <div class="container">
+            <div class="tsl-login-grid">
+
+                <!-- LEFT -->
+                <div class="tsl-login-left">
+                    <div class="dot dot-1"></div>
+                    <div class="dot dot-2"></div>
+                    <div class="dot dot-3"></div>
+                    <div class="tsl-login-left-inner">
+                        <h2>Your <em>premium</em> printing partner awaits</h2>
+                        <p>Log in to manage your orders, track deliveries, access exclusive pricing, and get your brand looking its best.</p>
+                        <div class="tsl-stats-row">
+                            <div class="tsl-stat"><strong>500+</strong><span>Clients</span></div>
+                            <div class="tsl-stat"><strong>98%</strong><span>Satisfaction</span></div>
+                            <div class="tsl-stat"><strong>24hr</strong><span>Turnaround</span></div>
+                        </div>
+                        <div class="tsl-quick-links">
+                            <a href="/products/" class="tsl-quick-link">
+                                <div class="tsl-ql-icon">🖨️</div>
+                                <div class="tsl-ql-text"><strong>Browse Products</strong><span>T-shirts, mugs, flyers & more</span></div>
+                            </a>
+                            <a href="{% url 'home' %}#services" class="tsl-quick-link">
+                                <div class="tsl-ql-icon">🎨</div>
+                                <div class="tsl-ql-text"><strong>Branding Services</strong><span>Full business identity design</span></div>
+                            </a>
+                            <a href="{% url 'contact_us' %}" class="tsl-quick-link">
+                                <div class="tsl-ql-icon">💬</div>
+                                <div class="tsl-ql-text"><strong>Get a Quote</strong><span>Fast, no-obligation estimates</span></div>
+                            </a>
+                        </div>
+                        <div class="tsl-left-divider"></div>
+                        <div class="tsl-test-mini">
+                            <p>"The printing quality was outstanding. Everything from design to delivery was handled professionally. Highly recommended for branding services."</p>
+                            <div class="tsl-test-author">
+                                <div class="tsl-test-avatar">JO</div>
+                                <div class="tsl-test-info">
+                                    <strong>Jessica Obapolor</strong>
+                                    <span>Manager</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT -->
+                <div class="tsl-login-right">
+                    <div class="tsl-form-header">
+                        <div class="tsl-form-eyebrow">Welcome Back</div>
+                        <h3>Sign In to Your Account</h3>
+                        <p>Enter your email and password to access your dashboard and orders.</p>
+                    </div>
+
+                    <form action="{% url 'login_account' %}" method="POST" id="tslLoginForm" novalidate>
+                        {% csrf_token %}
+
+                        <div class="tsl-field">
+                            <label for="login_email">Email Address <span class="req">*</span></label>
+                            <div class="tsl-input-wrap">
+                                <span class="tsl-input-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                                </span>
+                                <input type="email" id="login_email" name="email" class="has-icon" placeholder="you@example.com" required autocomplete="email">
+                            </div>
+                        </div>
+
+                        <div class="tsl-field">
+                            <label for="login_password">Password <span class="req">*</span></label>
+                            <div class="tsl-input-wrap">
+                                <span class="tsl-input-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                                </span>
+                                <input type="password" id="login_password" name="password" class="has-icon" placeholder="Enter your password" required autocomplete="current-password">
+                                <button type="button" class="tsl-pw-toggle" onclick="togglePw('login_password', this)" aria-label="Toggle password">
+                                    <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C21.27 7.61 17 4.5 12 4.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="tsl-form-meta">
+                            <label class="tsl-remember">
+                                <input type="checkbox" name="remember_me" id="remember_me">
+                                Remember me
+                            </label>
+                            <a href="{% url 'password_reset' %}" class="tsl-forgot">Forgot Password?</a>
+                        </div>
+
+                        <button type="submit" class="tsl-submit-btn" id="tslLoginBtn">
+                            Sign In
+                            <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5v10zm-8 5V2l7 5-7 5 7 5-7 5z"/></svg>
+                        </button>
+                    </form>
+
+                    <p class="tsl-reg-link">Don't have an account? <a href="/register/">Create One Free</a></p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="tp-cta__area tp-cta__grey-bg fix">
+        <div class="container">
+            <div class="tp-cta__bg p-relative" data-background="{% static 'assets/img/cta/cta-bg-1.png' %}">
+                <div class="tp-cta__thumb d-none d-xl-block">
+                    <img src="{% static 'assets/img/cta/cta-1.png' %}" alt="">
+                </div>
+                <div class="row">
+                    <div class="col-xl-12">
+                        <div class="tp-cta__content text-center">
+                            <h3 class="tp-cta__title">Ready to create some <br><span class="p-relative">custom</span> products?</h3>
+                            <a class="tp-btn-lg" href="/products/">Explore More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script>
+(function () {
+    "use strict";
+
+    window.togglePw = function(fieldId, btn) {
+        var input = document.getElementById(fieldId);
+        var isText = input.type === 'text';
+        input.type = isText ? 'password' : 'text';
+        btn.style.color = isText ? '' : '#1f6024';
+    };
+
+    var ICONS  = { success:'✓', error:'✕', warning:'!', info:'i' };
+    var TITLES = { success:'Success', error:'Error', warning:'Warning', info:'Info' };
+
+    function showToast(message, type, title, duration) {
+        type = type || 'info'; duration = duration || 5000;
+        var container = document.getElementById('tsl-toast-container');
+        var toast = document.createElement('div');
+        toast.className = 'tsl-toast tsl-toast--' + type;
+        toast.innerHTML =
+            '<div class="tsl-toast__icon">' + (ICONS[type]||'i') + '</div>' +
+            '<div class="tsl-toast__body">' +
+                '<div class="tsl-toast__title">' + (title||TITLES[type]) + '</div>' +
+                '<div class="tsl-toast__msg">' + message + '</div>' +
+            '</div>' +
+            '<button class="tsl-toast__close" aria-label="Close">&#x2715;</button>' +
+            '<div class="tsl-toast__bar" style="animation-duration:' + duration + 'ms"></div>';
+        container.appendChild(toast);
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ toast.classList.add('show'); }); });
+        toast.querySelector('.tsl-toast__close').addEventListener('click', function(){ dismissToast(toast); });
+        toast._timer = setTimeout(function(){ dismissToast(toast); }, duration);
+    }
+
+    function dismissToast(toast) {
+        clearTimeout(toast._timer);
+        toast.classList.remove('show'); toast.classList.add('hide');
+        toast.addEventListener('transitionend', function(){ toast.remove(); }, { once:true });
+    }
+
+    function getField(input) {
+        var el = input;
+        while (el && !el.classList.contains('tsl-field')) el = el.parentElement;
+        return el;
+    }
+    function setError(input, msg) {
+        clearState(input);
+        input.classList.add('tsl-input-error');
+        var field = getField(input); if (!field) return;
+        var err = document.createElement('div');
+        err.className = 'tsl-field-error-msg';
+        err.setAttribute('data-err','1');
+        err.textContent = msg;
+        field.appendChild(err);
+    }
+    function setOk(input) { clearState(input); input.classList.add('tsl-input-ok'); }
+    function clearState(input) {
+        input.classList.remove('tsl-input-error','tsl-input-ok');
+        var field = getField(input);
+        if (field) field.querySelectorAll('[data-err]').forEach(function(e){ e.remove(); });
+    }
+
+    function btnLoading(btn) {
+        btn._orig = btn.innerHTML; btn.disabled = true;
+        btn.innerHTML = '<div class="tsl-btn-spinner"></div>Signing in&hellip;';
+    }
+    function btnReset(btn) { btn.disabled = false; btn.innerHTML = btn._orig || 'Sign In'; }
+
+    function getCsrf() {
+        var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : '';
+    }
+
+    function validate(form) {
+        var ok    = true;
+        var email = form.querySelector('[name="email"]');
+        var pw    = form.querySelector('[name="password"]');
+        if (!email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) {
+            setError(email, 'Please enter a valid email address.'); ok = false;
+        } else { setOk(email); }
+        if (!pw.value) {
+            setError(pw, 'Password cannot be empty.'); ok = false;
+        } else { setOk(pw); }
+        return ok;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var form = document.getElementById('tslLoginForm');
+        var btn  = document.getElementById('tslLoginBtn');
+        if (!form) return;
+
+        form.querySelectorAll('input').forEach(function(inp){
+            inp.addEventListener('focus', function(){ clearState(inp); });
+        });
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (!validate(form)) {
+                showToast('Please fix the highlighted fields.', 'error', 'Validation Error');
+                return;
+            }
+            btnLoading(btn);
+            try {
+                var res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCsrf(), 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(form)
+                });
+                var data;
+                try { data = await res.json(); }
+                catch(e) { throw new Error('Unexpected server response. Please try again.'); }
+
+                if (res.ok && data.success) {
+                    showToast(data.message || 'Signed in successfully.', 'success', 'Welcome Back! 👋', 4000);
+                    setTimeout(function(){ window.location.href = data.redirect_url || '/home/'; }, 1500);
+                } else {
+                    if (data.errors && typeof data.errors === 'object') {
+                        Object.keys(data.errors).forEach(function(field) {
+                            var input = form.querySelector('[name="' + field + '"]');
+                            if (input) setError(input, data.errors[field]);
+                        });
+                    }
+                    showToast(data.message || 'Invalid email or password.', 'error', 'Sign In Failed');
+                    btnReset(btn);
+                }
+            } catch (err) {
+                showToast(err.message || 'Network error. Check your connection.', 'error', 'Connection Error');
+                btnReset(btn);
+            }
+        });
+    });
+
+})();
+</script>
+
+{% endblock contents %}

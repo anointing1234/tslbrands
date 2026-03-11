@@ -1,0 +1,644 @@
+{% extends "base_temp/base/base.html" %}
+{% load static %}
+{% load humanize %}
+{% block contents %}
+
+<style>
+    .tp-breadcrumb__area { position: relative; }
+    .tp-breadcrumb__area::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.55);
+        z-index: 1;
+    }
+    .tp-breadcrumb__area .container { position: relative; z-index: 2; }
+
+    #checkout-toast {
+        position: fixed; top: 24px; right: 24px; z-index: 9999;
+        min-width: 280px; padding: 13px 18px; border-radius: 10px;
+        font-size: 14px; font-weight: 600;
+        display: flex; align-items: center; gap: 10px;
+        box-shadow: 0 8px 28px rgba(0,0,0,0.15);
+        transform: translateX(120%);
+        transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    #checkout-toast.show         { transform: translateX(0); }
+    #checkout-toast.toast-success { background: #1f6024; color: #fff; }
+    #checkout-toast.toast-error   { background: #c0392b; color: #fff; }
+    #checkout-toast .toast-close  {
+        margin-left: auto; cursor: pointer;
+        background: none; border: none; color: inherit; font-size: 15px;
+    }
+
+    .checkout-section { padding: 80px 0 100px; }
+
+    .checkout-card {
+        background: #fff; border: 1px solid #ebebeb;
+        border-radius: 12px; padding: 32px 28px; margin-bottom: 28px;
+    }
+    .checkout-card-title {
+        font-size: 18px; font-weight: 700; color: #111;
+        margin-bottom: 24px; padding-bottom: 14px; border-bottom: 1px solid #f0f0f0;
+    }
+
+    .tp-checkout-input { margin-bottom: 16px; }
+    .tp-checkout-input label {
+        display: block; font-size: 13px; font-weight: 600;
+        color: #444; margin-bottom: 6px;
+    }
+    .tp-checkout-input label span { color: #e74c3c; margin-left: 2px; }
+    .tp-checkout-input input,
+    .tp-checkout-input select,
+    .tp-checkout-input textarea {
+        width: 100%; height: 46px; border: 1.5px solid #e0e0e0;
+        border-radius: 8px; padding: 0 14px; font-size: 14px;
+        color: #333; background: #fafafa;
+        transition: border-color 0.2s, background 0.2s;
+        outline: none; appearance: none; -webkit-appearance: none;
+    }
+    .tp-checkout-input input:focus,
+    .tp-checkout-input select:focus,
+    .tp-checkout-input textarea:focus {
+        border-color: #1f6024; background: #fff;
+        box-shadow: 0 0 0 3px rgba(31,96,36,0.08);
+    }
+    .tp-checkout-input textarea { height: 100px; padding: 12px 14px; resize: vertical; }
+    .tp-checkout-input select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px;
+    }
+    .tp-checkout-input input::placeholder,
+    .tp-checkout-input textarea::placeholder { color: #bbb; }
+
+    .tp-checkout-option-wrapper { margin-bottom: 6px; }
+    .tp-checkout-option { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+    .tp-checkout-option input[type="checkbox"] {
+        width: 16px; height: 16px; accent-color: #1f6024;
+        cursor: pointer; flex-shrink: 0;
+    }
+    .tp-checkout-option label { font-size: 13px; color: #555; cursor: pointer; margin: 0; font-weight: 500; }
+
+    .cart-summary {
+        background: #fff; border: 1px solid #ebebeb;
+        border-radius: 12px; padding: 28px 24px;
+        position: sticky; top: 100px;
+    }
+    .cart-summary h4 {
+        font-size: 18px; font-weight: 700; color: #111;
+        margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #f0f0f0;
+    }
+
+    .order-item-list { margin-bottom: 16px; }
+    .order-item-row {
+        display: flex; justify-content: space-between;
+        align-items: flex-start; padding: 10px 0;
+        border-bottom: 1px solid #f5f5f5; gap: 12px;
+    }
+    .order-item-row:last-child { border-bottom: none; }
+    .order-item-name { font-size: 13px; color: #333; font-weight: 500; flex: 1; line-height: 1.4; }
+    .order-item-name span { font-size: 12px; color: #999; font-weight: 400; }
+    .order-item-price { font-size: 13px; font-weight: 700; color: #1f6024; white-space: nowrap; }
+
+    .summary-row {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 12px; font-size: 14px; color: #555;
+    }
+    .summary-row strong { color: #222; }
+    .summary-total {
+        border-top: 2px solid #f0f0f0; margin-top: 16px; padding-top: 16px;
+        font-size: 17px; font-weight: 700; color: #111;
+    }
+    .summary-total span { color: #1f6024; font-size: 20px; }
+
+    .payment-section { margin-top: 20px; }
+    .payment-section-title {
+        font-size: 13px; font-weight: 700; color: #555;
+        text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;
+    }
+    .payment-option {
+        border: 1.5px solid #e8e8e8; border-radius: 8px;
+        padding: 12px 14px; margin-bottom: 8px;
+        cursor: pointer; transition: border-color 0.2s, background 0.2s;
+    }
+    .payment-option:hover  { border-color: #1f6024; background: #f9fff9; }
+    .payment-option.selected { border-color: #1f6024; background: #f0faf0; }
+    .payment-option-header { display: flex; align-items: center; gap: 10px; }
+    .payment-option-header input[type="radio"] {
+        accent-color: #1f6024; width: 15px; height: 15px; flex-shrink: 0;
+    }
+    .payment-option-header label {
+        font-size: 13px; font-weight: 600; color: #333;
+        cursor: pointer; margin: 0; flex: 1;
+    }
+    .payment-option-desc {
+        font-size: 12px; color: #888; margin-top: 8px;
+        padding-left: 25px; line-height: 1.5; display: none;
+    }
+    .payment-option.selected .payment-option-desc { display: block; }
+
+    /* Paystack badge */
+    .paystack-badge {
+        display: inline-flex; align-items: center;
+        background: #011B33; color: #00C3F7;
+        font-size: 11px; font-weight: 700;
+        padding: 2px 8px; border-radius: 4px;
+        letter-spacing: 0.3px; margin-left: auto; flex-shrink: 0;
+    }
+
+    .btn-place-order {
+        display: block; width: 100%; padding: 15px;
+        background: #1f6024; color: #fff; border: none;
+        border-radius: 8px; font-size: 15px; font-weight: 700;
+        cursor: pointer; text-align: center; text-decoration: none;
+        margin-top: 20px; transition: background 0.2s; letter-spacing: 0.3px;
+    }
+    .btn-place-order:hover    { background: #14450f; color: #fff; }
+    .btn-place-order:disabled { background: #aaa; cursor: not-allowed; }
+
+    .btn-back-cart {
+        display: block; width: 100%; padding: 11px;
+        background: #fff; color: #1f6024; border: 2px solid #1f6024;
+        border-radius: 8px; font-size: 14px; font-weight: 600;
+        cursor: pointer; text-align: center; text-decoration: none;
+        margin-top: 10px; transition: all 0.2s;
+    }
+    .btn-back-cart:hover { background: #f0faf0; color: #1f6024; }
+
+    .checkout-agree { margin-top: 16px; display: flex; align-items: flex-start; gap: 9px; }
+    .checkout-agree input[type="checkbox"] {
+        width: 16px; height: 16px; accent-color: #1f6024;
+        cursor: pointer; flex-shrink: 0; margin-top: 2px;
+    }
+    .checkout-agree label { font-size: 12px; color: #777; cursor: pointer; line-height: 1.5; }
+    .checkout-agree label a { color: #1f6024; text-decoration: underline; }
+
+    .input-error input,
+    .input-error select,
+    .input-error textarea { border-color: #e74c3c !important; background: #fff8f8 !important; }
+    .error-msg { font-size: 11px; color: #e74c3c; margin-top: 4px; display: none; }
+    .input-error .error-msg { display: block; }
+
+    .btn-place-order.loading { pointer-events: none; opacity: 0.75; }
+    .btn-place-order.loading::after {
+        content: ''; display: inline-block;
+        width: 14px; height: 14px;
+        border: 2px solid rgba(255,255,255,0.5); border-top-color: #fff;
+        border-radius: 50%; animation: spin 0.6s linear infinite;
+        margin-left: 10px; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .secure-row {
+        display: flex; align-items: center; justify-content: center;
+        gap: 14px; margin-top: 14px; flex-wrap: wrap;
+    }
+    .secure-row span { font-size: 11px; color: #aaa; }
+</style>
+
+<!-- Toast -->
+<div id="checkout-toast">
+    <span id="toast-icon"></span>
+    <span id="toast-message"></span>
+    <button class="toast-close" onclick="hideToast()">✕</button>
+</div>
+
+<main>
+    <div class="tp-breadcrumb__area fix tp-breadcrumb-height"
+         data-background="{% static 'assets/img/cta/text_bg.png' %}">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="tp-breadcrumb__content text-center z-index-5">
+                        <div class="tp-breadcrumb__list">
+                            <span><a href="{% url 'home' %}">Home</a></span>
+                            <span class="dvdr">.</span>
+                            <span><a href="{% url 'cart' %}">Cart</a></span>
+                            <span class="dvdr">.</span>
+                            <span>Checkout</span>
+                        </div>
+                        <h3 class="tp-breadcrumb__title text-white">
+                            <span style="background:#fff;border-radius:50px;
+                                         padding:4px 18px 6px;display:inline-block;color:#14640d;">
+                                Checkout
+                            </span>
+                        </h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="checkout-section">
+        <div class="container">
+            <div class="row">
+
+                <!-- LEFT: Billing form -->
+                <div class="col-lg-7 mb-40">
+                    <div class="checkout-card">
+                        <h3 class="checkout-card-title">
+                            <i class="fa-light fa-location-dot" style="color:#1f6024;margin-right:8px;"></i>
+                            Billing Details
+                        </h3>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="tp-checkout-input" id="wrap-first-name">
+                                    <label>First Name <span>*</span></label>
+                                    <input type="text" id="first-name" placeholder="John" value="{{ user.first_name|default:'' }}">
+                                    <div class="error-msg">Please enter your first name.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="tp-checkout-input" id="wrap-last-name">
+                                    <label>Last Name <span>*</span></label>
+                                    <input type="text" id="last-name" placeholder="Doe" value="{{ user.last_name|default:'' }}">
+                                    <div class="error-msg">Please enter your last name.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="tp-checkout-input">
+                                    <label>Company name <span style="color:#aaa;font-weight:400;">(optional)</span></label>
+                                    <input type="text" id="company" placeholder="TSL Brands Ltd.">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="tp-checkout-input" id="wrap-state">
+                                    <label>State <span>*</span></label>
+                                    <select id="state">
+                                        <option value="">— Select State —</option>
+                                        <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option>
+                                        <option>Anambra</option><option>Bauchi</option><option>Bayelsa</option>
+                                        <option>Benue</option><option>Borno</option><option>Cross River</option>
+                                        <option>Delta</option><option>Ebonyi</option><option>Edo</option>
+                                        <option>Ekiti</option><option>Enugu</option><option>FCT – Abuja</option>
+                                        <option>Gombe</option><option>Imo</option><option>Jigawa</option>
+                                        <option>Kaduna</option><option>Kano</option><option>Katsina</option>
+                                        <option>Kebbi</option><option>Kogi</option><option>Kwara</option>
+                                        <option>Lagos</option><option>Nasarawa</option><option>Niger</option>
+                                        <option>Ogun</option><option>Ondo</option><option>Osun</option>
+                                        <option>Oyo</option><option>Plateau</option><option>Rivers</option>
+                                        <option>Sokoto</option><option>Taraba</option><option>Yobe</option>
+                                        <option>Zamfara</option>
+                                    </select>
+                                    <div class="error-msg">Please select your state.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="tp-checkout-input" id="wrap-city">
+                                    <label>Town / City <span>*</span></label>
+                                    <input type="text" id="city" placeholder="Port Harcourt">
+                                    <div class="error-msg">Please enter your city.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="tp-checkout-input" id="wrap-address">
+                                    <label>Street Address <span>*</span></label>
+                                    <input type="text" id="address" placeholder="House number and street name" style="margin-bottom:8px;">
+                                    <div class="error-msg">Please enter your street address.</div>
+                                </div>
+                                <div class="tp-checkout-input">
+                                    <input type="text" id="address2" placeholder="Apartment, suite, unit etc. (optional)">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="tp-checkout-input" id="wrap-phone">
+                                    <label>Phone <span>*</span></label>
+                                    <input type="tel" id="phone" placeholder="08012345678" value="{{ user.phone|default:'' }}">
+                                    <div class="error-msg">Please enter a valid phone number.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="tp-checkout-input" id="wrap-email">
+                                    <label>Email Address <span>*</span></label>
+                                    <input type="email" id="email" placeholder="you@example.com" value="{{ user.email|default:'' }}">
+                                    <div class="error-msg">Please enter a valid email address.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="tp-checkout-option-wrapper">
+                                    <div class="tp-checkout-option">
+                                        <input id="ship-diff" type="checkbox" onchange="toggleShipDiff(this)">
+                                        <label for="ship-diff">Ship to a different address?</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping address -->
+                    <div class="checkout-card" id="ship-diff-block" style="display:none;">
+                        <h3 class="checkout-card-title">
+                            <i class="fa-light fa-truck" style="color:#1f6024;margin-right:8px;"></i>
+                            Shipping Address
+                        </h3>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="tp-checkout-input">
+                                    <label>State</label>
+                                    <select id="ship-state">
+                                        <option value="">— Select State —</option>
+                                        <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option>
+                                        <option>Anambra</option><option>Bauchi</option><option>Bayelsa</option>
+                                        <option>Benue</option><option>Borno</option><option>Cross River</option>
+                                        <option>Delta</option><option>Ebonyi</option><option>Edo</option>
+                                        <option>Ekiti</option><option>Enugu</option><option>FCT – Abuja</option>
+                                        <option>Gombe</option><option>Imo</option><option>Jigawa</option>
+                                        <option>Kaduna</option><option>Kano</option><option>Katsina</option>
+                                        <option>Kebbi</option><option>Kogi</option><option>Kwara</option>
+                                        <option>Lagos</option><option>Nasarawa</option><option>Niger</option>
+                                        <option>Ogun</option><option>Ondo</option><option>Osun</option>
+                                        <option>Oyo</option><option>Plateau</option><option>Rivers</option>
+                                        <option>Sokoto</option><option>Taraba</option><option>Yobe</option>
+                                        <option>Zamfara</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="tp-checkout-input">
+                                    <label>Town / City</label>
+                                    <input type="text" id="ship-city" placeholder="City">
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="tp-checkout-input">
+                                    <label>Street Address</label>
+                                    <input type="text" id="ship-address" placeholder="House number and street name" style="margin-bottom:8px;">
+                                </div>
+                                <div class="tp-checkout-input">
+                                    <input type="text" id="ship-address2" placeholder="Apartment, suite, unit etc. (optional)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order notes -->
+                    <div class="checkout-card">
+                        <h3 class="checkout-card-title">
+                            <i class="fa-light fa-note-sticky" style="color:#1f6024;margin-right:8px;"></i>
+                            Additional Information
+                        </h3>
+                        <div class="tp-checkout-input">
+                            <label>Order Notes <span style="color:#aaa;font-weight:400;">(optional)</span></label>
+                            <textarea id="order-notes" placeholder="Any special instructions for your order or delivery…"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Order summary + payment -->
+                <div class="col-lg-5">
+                    <div class="cart-summary">
+                        <h4>
+                            <i class="fa-light fa-bag-shopping" style="margin-right:8px;color:#1f6024;"></i>
+                            Your Order
+                        </h4>
+
+                        <div class="order-item-list">
+                            {% for item in cart_items %}
+                            <div class="order-item-row">
+                                <div class="order-item-name">
+                                    {{ item.variant.product.name }}
+                                    {% if item.variant.size or item.variant.color %}
+                                        <br><span>
+                                            {% if item.variant.size %}{{ item.variant.size }}{% endif %}
+                                            {% if item.variant.size and item.variant.color %} / {% endif %}
+                                            {% if item.variant.color %}{{ item.variant.color }}{% endif %}
+                                        </span>
+                                    {% endif %}
+                                    <span>&nbsp;× {{ item.quantity }}</span>
+                                </div>
+                                <div class="order-item-price">₦{{ item.line_total|floatformat:0|intcomma }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <strong>₦{{ subtotal|floatformat:0|intcomma }}</strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>Delivery</span>
+                            <span style="color:#888;font-size:13px;">Calculated after placement</span>
+                        </div>
+                        <div class="summary-row summary-total">
+                            <span>Total</span>
+                            <span>₦{{ subtotal|floatformat:0|intcomma }}</span>
+                        </div>
+
+                        <!-- Payment methods -->
+                        <div class="payment-section">
+                            <div class="payment-section-title">Payment Method</div>
+
+                            <!--
+                                HOW IT WORKS:
+                                ┌─────────────────────┬──────────────────────────────────────────────┐
+                                │ Option selected      │ What happens on the backend                  │
+                                ├─────────────────────┼──────────────────────────────────────────────┤
+                                │ Card / USSD          │ Paystack initialized normally — customer      │
+                                │ (payment_method=     │ chooses card, USSD, mobile money on the      │
+                                │  'paystack')         │ Paystack page                                │
+                                ├─────────────────────┼──────────────────────────────────────────────┤
+                                │ Bank Transfer        │ Paystack initialized with                    │
+                                │ (payment_method=     │ channels=['bank_transfer'] — Paystack        │
+                                │  'bank')             │ generates a dedicated virtual account;       │
+                                │                      │ customer transfers and order auto-confirms   │
+                                ├─────────────────────┼──────────────────────────────────────────────┤
+                                │ Pay on Delivery      │ No gateway — order saved as 'confirmed'      │
+                                │ (payment_method=     │ and redirects to success page directly       │
+                                │  'cod')              │                                              │
+                                └─────────────────────┴──────────────────────────────────────────────┘
+                            -->
+
+                            <!-- Option 1: Card / USSD / Mobile Money via Paystack -->
+                            <div class="payment-option selected" id="pay-paystack" onclick="selectPayment('paystack')">
+                                <div class="payment-option-header">
+                                    <input type="radio" name="payment" id="radio-paystack" value="paystack" checked>
+                                    <label for="radio-paystack">
+                                        <i class="fa-light fa-credit-card" style="margin-right:6px;color:#1f6024;"></i>
+                                        Card / USSD / Mobile Money
+                                    </label>
+                                    <span class="paystack-badge">Paystack</span>
+                                </div>
+                                <div class="payment-option-desc">
+                                    Pay instantly with your debit/credit card, USSD code, or mobile money via Paystack's secure payment page.
+                                </div>
+                            </div>
+
+                            <!-- Option 2: Bank Transfer via Paystack virtual account -->
+                            <div class="payment-option" id="pay-bank" onclick="selectPayment('bank')">
+                                <div class="payment-option-header">
+                                    <input type="radio" name="payment" id="radio-bank" value="bank">
+                                    <label for="radio-bank">
+                                        <i class="fa-light fa-building-columns" style="margin-right:6px;color:#1f6024;"></i>
+                                        Bank Transfer
+                                    </label>
+                                    <span class="paystack-badge">Paystack</span>
+                                </div>
+                                <div class="payment-option-desc">
+                                    Paystack will give you a dedicated virtual account number. Transfer the exact amount — your order is confirmed automatically once payment is received. No manual verification needed.
+                                </div>
+                            </div>
+
+                            <!-- Option 3: Pay on Delivery -->
+                            <div class="payment-option" id="pay-cod" onclick="selectPayment('cod')">
+                                <div class="payment-option-header">
+                                    <input type="radio" name="payment" id="radio-cod" value="cod">
+                                    <label for="radio-cod">
+                                        <i class="fa-light fa-hand-holding-dollar" style="margin-right:6px;color:#1f6024;"></i>
+                                        Pay on Delivery
+                                    </label>
+                                </div>
+                                <div class="payment-option-desc">
+                                    Pay in cash when your order arrives. Available for select locations only.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="checkout-agree">
+                            <input id="agree-terms" type="checkbox">
+                            <label for="agree-terms">
+                                I have read and agree to the
+                                <a href="#">Terms & Conditions</a> and
+                                <a href="#">Privacy Policy</a>.
+                            </label>
+                        </div>
+
+                        <button class="btn-place-order" id="place-order-btn" onclick="placeOrder()">
+                            <i class="fa-light fa-lock" style="margin-right:8px;"></i>
+                            Place Order
+                        </button>
+
+                        <a href="{% url 'cart' %}" class="btn-back-cart">
+                            <i class="fa-light fa-arrow-left" style="margin-right:6px;"></i>
+                            Back to Cart
+                        </a>
+
+                        <div class="secure-row">
+                            <span><i class="fa-light fa-shield-check"></i> Secure checkout</span>
+                            <span>·</span>
+                            <span>Powered by Paystack</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+const CSRF = "{{ csrf_token }}";
+
+function selectPayment(method) {
+    ['paystack', 'bank', 'cod'].forEach(m => {
+        const el    = document.getElementById('pay-' + m);
+        const radio = document.getElementById('radio-' + m);
+        if (el) {
+            el.classList.toggle('selected', m === method);
+            radio.checked = (m === method);
+        }
+    });
+}
+
+function toggleShipDiff(cb) {
+    document.getElementById('ship-diff-block').style.display = cb.checked ? 'block' : 'none';
+}
+
+function validateField(inputId, wrapId, condition) {
+    const wrap  = document.getElementById(wrapId);
+    const input = document.getElementById(inputId);
+    const ok    = condition(input.value.trim());
+    wrap.classList.toggle('input-error', !ok);
+    return ok;
+}
+function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+function isValidPhone(v) { return /^[0-9+()\s-]{7,15}$/.test(v); }
+
+function placeOrder() {
+    let valid = true;
+    valid = validateField('first-name', 'wrap-first-name', v => v.length > 0) && valid;
+    valid = validateField('last-name',  'wrap-last-name',  v => v.length > 0) && valid;
+    valid = validateField('address',    'wrap-address',    v => v.length > 2) && valid;
+    valid = validateField('city',       'wrap-city',       v => v.length > 0) && valid;
+    valid = validateField('state',      'wrap-state',      v => v.length > 0) && valid;
+    valid = validateField('phone',      'wrap-phone',      v => isValidPhone(v)) && valid;
+    valid = validateField('email',      'wrap-email',      v => isValidEmail(v)) && valid;
+
+    const payment = document.querySelector('input[name="payment"]:checked');
+    if (!payment) { showToast('Please select a payment method.', 'error'); valid = false; }
+    if (!document.getElementById('agree-terms').checked) {
+        showToast('Please agree to the terms and conditions.', 'error'); valid = false;
+    }
+    if (!valid) return;
+
+    const btn = document.getElementById('place-order-btn');
+    btn.classList.add('loading');
+    btn.textContent = 'Processing…';
+
+    const shipDiff = document.getElementById('ship-diff').checked;
+
+    fetch("{% url 'place_order' %}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+        body: JSON.stringify({
+            first_name:     document.getElementById('first-name').value.trim(),
+            last_name:      document.getElementById('last-name').value.trim(),
+            company:        document.getElementById('company').value.trim(),
+            state:          document.getElementById('state').value,
+            city:           document.getElementById('city').value.trim(),
+            address:        document.getElementById('address').value.trim(),
+            address2:       document.getElementById('address2').value.trim(),
+            phone:          document.getElementById('phone').value.trim(),
+            email:          document.getElementById('email').value.trim(),
+            order_notes:    document.getElementById('order-notes').value.trim(),
+            payment_method: payment.value,   // 'paystack' | 'bank' | 'cod'
+            ship_different: shipDiff,
+            ship_state:     shipDiff ? document.getElementById('ship-state').value : '',
+            ship_city:      shipDiff ? document.getElementById('ship-city').value.trim() : '',
+            ship_address:   shipDiff ? document.getElementById('ship-address').value.trim() : '',
+            ship_address2:  shipDiff ? document.getElementById('ship-address2').value.trim() : '',
+        }),
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (data.paystack_url) {
+                // paystack OR bank — both redirect to Paystack
+                showToast('Redirecting to secure payment…', 'success');
+                setTimeout(() => { window.location.href = data.paystack_url; }, 800);
+            } else {
+                // COD
+                showToast('Order placed! Redirecting…', 'success');
+                setTimeout(() => { window.location.href = data.redirect_url || "{% url 'home' %}"; }, 1500);
+            }
+        } else {
+            btn.classList.remove('loading');
+            btn.innerHTML = '<i class="fa-light fa-lock" style="margin-right:8px;"></i>Place Order';
+            showToast(data.error || 'Could not place order. Please try again.', 'error');
+        }
+    })
+    .catch(() => {
+        btn.classList.remove('loading');
+        btn.innerHTML = '<i class="fa-light fa-lock" style="margin-right:8px;"></i>Place Order';
+        showToast('Network error. Please check your connection and try again.', 'error');
+    });
+}
+
+let toastTimer = null;
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('checkout-toast');
+    const msgEl = document.getElementById('toast-message');
+    const iconEl = document.getElementById('toast-icon');
+    toast.classList.remove('toast-success', 'toast-error', 'show');
+    void toast.offsetWidth;
+    msgEl.textContent  = message;
+    iconEl.textContent = type === 'success' ? '✓' : '✕';
+    toast.classList.add(type === 'success' ? 'toast-success' : 'toast-error', 'show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 5000);
+}
+function hideToast() { document.getElementById('checkout-toast').classList.remove('show'); }
+
+document.addEventListener('DOMContentLoaded', () => selectPayment('paystack'));
+</script>
+
+{% endblock contents %}

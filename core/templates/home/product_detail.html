@@ -1,0 +1,1211 @@
+{% extends "base_temp/base/base.html" %}
+{% load static %}
+{% block contents %}
+{% load humanize %}
+
+<style>
+    /* ── Breadcrumb ──────────────────────────────────────────────── */
+    .tp-breadcrumb__area { position: relative; }
+    .tp-breadcrumb__area::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.55);
+        z-index: 1;
+    }
+    .tp-breadcrumb__area .container { position: relative; z-index: 2; }
+    .tp-breadcrumb__title .p-relative {
+        background: #fff;
+        border-radius: 50px;
+        padding: 4px 18px 6px;
+        display: inline-block;
+        color: #14640d;
+    }
+
+    /* ── Toast notification ──────────────────────────────────────── */
+    #cart-toast {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 9999;
+        min-width: 300px;
+        max-width: 380px;
+        padding: 14px 18px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 8px 28px rgba(0,0,0,0.15);
+        transform: translateX(120%);
+        transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    #cart-toast.show  { transform: translateX(0); }
+    #cart-toast.toast-success { background: #1f6024; color: #fff; }
+    #cart-toast.toast-error   { background: #c0392b; color: #fff; }
+    #cart-toast .toast-icon   { font-size: 18px; flex-shrink: 0; }
+    #cart-toast .toast-close  {
+        margin-left: auto;
+        cursor: pointer;
+        opacity: .7;
+        font-size: 16px;
+        background: none;
+        border: none;
+        color: inherit;
+    }
+
+    /* ── Detail Layout ───────────────────────────────────────────── */
+    .product-detail-section { padding: 80px 0 100px; }
+
+    /* Image gallery */
+    .product-gallery { position: sticky; top: 100px; }
+    .product-main-img {
+        border-radius: 12px;
+        overflow: hidden;
+        background: #f5f5f5;
+        aspect-ratio: 1/1;
+        margin-bottom: 14px;
+    }
+    .product-main-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s ease;
+    }
+    .product-main-img:hover img { transform: scale(1.04); }
+
+    /* Badges */
+    .badge-sale {
+        display: inline-block;
+        background: #e74c3c;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 3px 12px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+        margin-right: 6px;
+    }
+    .badge-category {
+        display: inline-block;
+        background: #eaf4eb;
+        color: #1f6024;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 12px;
+        border-radius: 4px;
+        text-decoration: none;
+    }
+    .badge-category:hover { background: #1f6024; color: #fff; }
+
+    /* Product info */
+    .product-detail-info { padding-left: 20px; }
+    .product-detail-name {
+        font-size: 28px;
+        font-weight: 700;
+        color: #111;
+        margin: 14px 0 8px;
+        line-height: 1.3;
+    }
+    .product-stars { margin-bottom: 12px; }
+    .product-stars i { color: #f4b942; font-size: 13px; }
+    .product-stars i.dim { color: #ddd; }
+    .product-stars span { color: #888; font-size: 13px; margin-left: 6px; }
+
+    .product-price-box { margin-bottom: 20px; }
+    .product-price-main {
+        font-size: 32px;
+        font-weight: 800;
+        color: #1f6024;
+    }
+    .product-price-old {
+        font-size: 20px;
+        color: #aaa;
+        text-decoration: line-through;
+        margin-left: 10px;
+    }
+    #variant-price-display {
+        font-size: 13px;
+        color: #888;
+        margin-top: 6px;
+        min-height: 20px;
+    }
+
+    .product-description {
+        color: #555;
+        font-size: 14px;
+        line-height: 1.8;
+        margin-bottom: 24px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    /* Variant selectors */
+    .variant-section { margin-bottom: 20px; }
+    .variant-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #333;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+    }
+    .variant-label span {
+        font-weight: 400;
+        color: #888;
+        text-transform: none;
+        letter-spacing: 0;
+        margin-left: 6px;
+    }
+    .size-options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .size-btn {
+        min-width: 42px;
+        height: 38px;
+        padding: 0 12px;
+        border: 2px solid #ddd;
+        background: #fff;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        color: #444;
+    }
+    .size-btn:hover  { border-color: #1f6024; color: #1f6024; }
+    .size-btn.active { border-color: #1f6024; background: #1f6024; color: #fff; }
+
+    .color-options { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .color-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px 5px 6px;
+        border: 2px solid #ddd;
+        background: #fff;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        color: #444;
+    }
+    .color-btn:hover  { border-color: #1f6024; color: #1f6024; }
+    .color-btn.active { border-color: #1f6024; color: #1f6024; background: #f0faf0; }
+    .color-swatch {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 1px solid rgba(0,0,0,0.15);
+        display: inline-block;
+        flex-shrink: 0;
+    }
+
+    /* Qty row */
+    .qty-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+        margin-top: 24px;
+    }
+    .qty-box {
+        display: flex;
+        align-items: center;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    .qty-box button {
+        width: 36px;
+        height: 44px;
+        background: #f7f7f7;
+        border: none;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s;
+        color: #333;
+        line-height: 1;
+    }
+    .qty-box button:hover { background: #eee; }
+    .qty-box input {
+        width: 50px;
+        height: 44px;
+        border: none;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 600;
+        color: #333;
+        -moz-appearance: textfield;
+    }
+    .qty-box input::-webkit-inner-spin-button,
+    .qty-box input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    .btn-wishlist {
+        width: 46px;
+        height: 46px;
+        border: 2px solid #ddd;
+        background: #fff;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 16px;
+        color: #888;
+        transition: all 0.2s;
+    }
+    .btn-wishlist:hover { border-color: #e74c3c; color: #e74c3c; }
+
+    /* Meta / tags */
+    .product-meta { font-size: 13px; color: #888; }
+    .product-meta strong { color: #444; }
+    .product-meta span { margin-right: 16px; }
+    .product-tag-pill {
+        display: inline-block;
+        background: #f4f4f4;
+        color: #666;
+        border: 1px solid #e5e5e5;
+        border-radius: 20px;
+        padding: 3px 12px;
+        font-size: 11px;
+        margin: 2px;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .product-tag-pill:hover { background: #1f6024; color: #fff; border-color: #1f6024; }
+
+    /* Tabs */
+    .product-tabs { margin-top: 60px; }
+    .product-tabs .nav-tabs { border-bottom: 2px solid #eee; }
+    .product-tabs .nav-link {
+        color: #888;
+        font-weight: 600;
+        font-size: 14px;
+        border: none;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        padding: 10px 20px;
+        border-radius: 0;
+    }
+    .product-tabs .nav-link.active { color: #1f6024; border-bottom-color: #1f6024; background: none; }
+    .product-tabs .tab-content { padding: 28px 0; color: #555; font-size: 14px; line-height: 1.8; }
+
+    /* Variants table */
+    .variants-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .variants-table th {
+        background: #f5f5f5;
+        padding: 10px 14px;
+        text-align: left;
+        font-weight: 700;
+        color: #333;
+        border-bottom: 1px solid #eee;
+    }
+    .variants-table td {
+        padding: 9px 14px;
+        border-bottom: 1px solid #f5f5f5;
+        color: #555;
+    }
+    .variants-table tr:last-child td { border-bottom: none; }
+    .variants-table tr:hover td { background: #fafff9; }
+
+    /* Related */
+    .related-section { padding: 60px 0; background: #fafafa; }
+    .related-section h3 { font-size: 22px; font-weight: 700; margin-bottom: 30px; color: #111; }
+    .related-card {
+        border: 1px solid #ebebeb;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #fff;
+        transition: box-shadow 0.25s, transform 0.25s;
+        height: 100%;
+    }
+    .related-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.1); transform: translateY(-3px); }
+    .related-card-img { aspect-ratio: 1/1; overflow: hidden; background: #f5f5f5; }
+    .related-card-img img { width:100%; height:100%; object-fit:cover; display:block; transition: transform 0.4s; }
+    .related-card:hover .related-card-img img { transform: scale(1.06); }
+    .related-card-body { padding: 12px 14px 16px; text-align: center; }
+    .related-card-body h5 {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .related-card-body h5 a { color: #222; text-decoration: none; }
+    .related-card-body h5 a:hover { color: #1f6024; }
+    .related-card-body .price { color: #1f6024; font-weight: 700; font-size: 14px; }
+    .related-card-body .price del { color: #aaa; font-size: 12px; margin-left: 5px; }
+
+    .no-image-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0f0f0;
+        color: #bbb;
+        font-size: 48px;
+    }
+
+    /* Login prompt */
+    .login-prompt-banner {
+        background: #fff8e1;
+        border: 1px solid #ffe082;
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 13px;
+        color: #795548;
+        margin-bottom: 20px;
+    }
+    .login-prompt-banner a { color: #1f6024; font-weight: 700; }
+
+    /* ── Design Options ──────────────────────────────────────────── */
+    .design-options-wrap {
+        margin-top: 4px;
+        border: 1.5px solid #e4e0db;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #fafaf8;
+    }
+
+    .do-header {
+        padding: 14px 18px 10px;
+        border-bottom: 1px solid #e4e0db;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #888;
+    }
+
+    /* Tabs */
+    .do-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-bottom: 1.5px solid #e4e0db;
+    }
+    .do-tab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        padding: 14px 10px;
+        border: none;
+        background: #fff;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: #666;
+        transition: background 0.2s, color 0.2s;
+        border-right: 1px solid #e4e0db;
+        text-align: center;
+        line-height: 1.3;
+    }
+    .do-tab:last-child { border-right: none; }
+    .do-tab svg { color: #aaa; transition: color 0.2s; flex-shrink: 0; }
+    .do-tab .do-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 20px;
+    }
+    .do-badge.free { background: #e8f5e8; color: #1a6b1a; }
+    .do-badge.fee  { background: #fff3cd; color: #856404; }
+
+    .do-tab.active {
+        background: #f0f9f0;
+        color: #1a6b1a;
+    }
+    .do-tab.active svg { color: #1a6b1a; }
+    .do-tab.active { box-shadow: inset 0 -3px 0 #1a6b1a; }
+
+    /* Panels */
+    .do-panel { padding: 18px; }
+
+    /* Dropzone */
+    .do-dropzone {
+        border: 2px dashed #c5ddc5;
+        border-radius: 8px;
+        padding: 22px 16px;
+        text-align: center;
+        background: #f5fbf5;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+    }
+    .do-dropzone:hover,
+    .do-dropzone.drag-over { border-color: #1a6b1a; background: #eaf5ea; }
+    .do-dropzone-icon {
+        width: 44px;
+        height: 44px;
+        background: #e0f0e0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        color: #1a6b1a;
+        font-size: 18px;
+    }
+    .do-dropzone p {
+        margin: 0 0 12px;
+        color: #555;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    .do-dropzone small { color: #999; font-size: 11.5px; display: block; margin-top: 3px; }
+    .do-browse-btn {
+        display: inline-block;
+        padding: 7px 18px;
+        background: #1a6b1a;
+        color: #fff;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 12.5px;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+    .do-browse-btn:hover { background: #145214; }
+
+    /* File preview */
+    .do-file-preview {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        background: #e8f5e8;
+        border: 1px solid #b5d5b5;
+        border-radius: 7px;
+        font-size: 13px;
+        color: #2d5a2d;
+        margin-top: 10px;
+    }
+    .do-file-preview.show { display: flex; }
+    .do-file-preview i { color: #1a6b1a; font-size: 16px; flex-shrink: 0; }
+    .do-file-clear {
+        margin-left: auto;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #888;
+        font-size: 15px;
+        line-height: 1;
+        padding: 0 2px;
+    }
+
+    /* Hire info box */
+    .do-hire-info {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 13px 14px;
+        background: #f0f9f0;
+        border: 1px solid #c3e6c3;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #2d5a2d;
+        line-height: 1.6;
+        margin-bottom: 12px;
+    }
+    .do-hire-info i { color: #1a6b1a; font-size: 15px; flex-shrink: 0; margin-top: 2px; }
+
+    /* Note textarea */
+    .do-note {
+        width: 100%;
+        margin-top: 12px;
+        padding: 9px 12px;
+        border: 1.5px solid #dde;
+        border-radius: 6px;
+        font-size: 13px;
+        font-family: inherit;
+        resize: vertical;
+        background: #fff;
+        color: #333;
+        transition: border-color 0.2s;
+    }
+    .do-note:focus { outline: none; border-color: #1a6b1a; }
+
+    /* Add to Cart button (inside design options) */
+    .do-footer {
+        padding: 14px 18px;
+        border-top: 1px solid #e4e0db;
+        background: #fff;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    .btn-do-add-cart {
+        flex: 1;
+        padding: 13px 20px;
+        background: #1f6024;
+        color: #fff;
+        border: 2px solid #1f6024;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s, border-color 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .btn-do-add-cart:hover    { background: #14450f; border-color: #14450f; }
+    .btn-do-add-cart:disabled { background: #aaa; border-color: #aaa; cursor: not-allowed; }
+    .btn-do-add-cart .btn-spinner {
+        width: 16px; height: 16px;
+        border: 2px solid rgba(255,255,255,0.4);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .do-feedback {
+        font-size: 12.5px;
+        padding: 0 18px 12px;
+        min-height: 18px;
+        text-align: center;
+    }
+    .do-feedback.success { color: #1a6b1a; }
+    .do-feedback.error   { color: #c0392b; }
+</style>
+
+<!-- Toast -->
+<div id="cart-toast">
+    <span class="toast-icon" id="toast-icon"></span>
+    <span id="toast-message"></span>
+    <button class="toast-close" onclick="hideToast()">✕</button>
+</div>
+
+<main>
+
+    <!-- Breadcrumb -->
+    <div class="tp-breadcrumb__area fix tp-breadcrumb-height"
+         data-background="{% static 'assets/img/cta/text_bg.png' %}">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="tp-breadcrumb__content text-center z-index-5">
+                        <div class="tp-breadcrumb__list">
+                            <span><a href="{% url 'home' %}">Home</a></span>
+                            <span class="dvdr">.</span>
+                            <span><a href="{% url 'products' %}">Shop</a></span>
+                            <span class="dvdr">.</span>
+                            <span>{{ product.name }}</span>
+                        </div>
+                        <h3 class="tp-breadcrumb__title text-white">
+                            <span class="p-relative z-index-5">{{ product.name }}</span>
+                        </h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Detail -->
+    <section class="product-detail-section">
+        <div class="container">
+            <div class="row">
+
+                <!-- Image -->
+                <div class="col-lg-5 mb-40">
+                    <div class="product-gallery">
+                        <div class="product-main-img">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" id="mainProductImg">
+                            {% else %}
+                                <div class="no-image-placeholder">
+                                    <i class="fa-light fa-image"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info -->
+                <div class="col-lg-7">
+                    <div class="product-detail-info">
+
+                        <!-- Badges -->
+                        <div>
+                            {% if product.sale_price %}
+                                <span class="badge-sale">Sale</span>
+                            {% endif %}
+                            {% if product.category %}
+                                <a href="{% url 'products' %}?category={{ product.category.slug }}"
+                                   class="badge-category">
+                                    {{ product.category.name }}
+                                </a>
+                            {% endif %}
+                        </div>
+
+                        <h1 class="product-detail-name">{{ product.name }}</h1>
+
+                        <!-- Stars -->
+                        <div class="product-stars">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star dim"></i>
+                            <span>(4.0)</span>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="product-price-box">
+                            {% if product.sale_price %}
+                                <span class="product-price-main" id="display-price">₦{{ product.sale_price|floatformat:0|intcomma }}</span>
+                                <span class="product-price-old">₦{{ product.base_price|floatformat:0|intcomma }}</span>
+                            {% else %}
+                                <span class="product-price-main" id="display-price">₦{{ product.base_price|floatformat:0|intcomma }}</span>
+                            {% endif %}
+                            <div id="variant-price-display"></div>
+                        </div>
+
+                        <!-- Description -->
+                        <p class="product-description">{{ product.description }}</p>
+
+                        {% if not user_logged_in %}
+                        <div class="login-prompt-banner">
+                            <i class="fa-solid fa-circle-info" style="margin-right:6px;"></i>
+                            Please <a href="{% url 'login_view' %}?next={{ request.path }}">log in</a> to add items to your cart.
+                        </div>
+                        {% endif %}
+
+                        <!-- Size selector -->
+                        {% if sizes %}
+                        <div class="variant-section">
+                            <div class="variant-label">
+                                Size / Option <span id="selected-size-label">— select one</span>
+                            </div>
+                            <div class="size-options">
+                                {% for size in sizes %}
+                                <button type="button" class="size-btn"
+                                        data-size="{{ size }}"
+                                        onclick="selectSize(this, '{{ size }}')">
+                                    {{ size }}
+                                </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Color selector -->
+                        {% if colors %}
+                        <div class="variant-section">
+                            <div class="variant-label">
+                                Colour / Finish <span id="selected-color-label">— select one</span>
+                            </div>
+                            <div class="color-options">
+                                {% for color in colors %}
+                                <button type="button" class="color-btn"
+                                        data-color="{{ color }}"
+                                        onclick="selectColor(this, '{{ color }}')">
+                                    <span class="color-swatch"
+                                          style="background:{{ color|lower }};"></span>
+                                    {{ color }}
+                                </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Qty row -->
+                        <div class="qty-row">
+                            <div class="qty-box">
+                                <button type="button" onclick="changeQty(-1)">−</button>
+                                <input type="number text-dark" id="qty-input" value="1" min="1" max="999"
+                                       onchange="clampQty(this)">
+                                <button type="button" onclick="changeQty(1)">+</button>
+                            </div>
+                      
+                        </div>
+
+                        <!-- ── Design Options ── -->
+                        <div class="design-options-wrap">
+
+                            <div class="do-header">
+                                <i class="fa-light fa-palette" style="margin-right:6px;"></i>
+                                Choose your design option
+                            </div>
+
+                            <!-- Option tabs -->
+                            <div class="do-tabs">
+                                <button type="button" class="do-tab active" data-option="upload" onclick="doSelectTab(this)">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                    Upload my design
+                                    <span class="do-badge free">Free</span>
+                                </button>
+                                <button type="button" class="do-tab" data-option="hire" onclick="doSelectTab(this)">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                                    Hire a designer
+                                    <span class="do-badge fee">+₦5,000</span>
+                                </button>
+                            </div>
+
+                            <!-- Upload panel -->
+                            <div class="do-panel" id="do-panel-upload">
+                                <div class="do-dropzone" id="do-dropzone">
+                                    <div class="do-dropzone-icon">
+                                        <i class="fa-light fa-cloud-arrow-up"></i>
+                                    </div>
+                                    <p>
+                                        Drag &amp; drop your artwork here
+                                        <small>PDF, CDR, AI, PSD, PNG, JPEG · Max 10 MB</small>
+                                    </p>
+                                    <label class="do-browse-btn">
+                                        Browse file
+                                        <input type="file" id="do-file-input"
+                                               accept=".pdf,.cdr,.ai,.psd,.png,.jpg,.jpeg"
+                                               style="display:none;">
+                                    </label>
+                                </div>
+                                <div class="do-file-preview" id="do-file-preview">
+                                    <i class="fa-light fa-file-check"></i>
+                                    <span id="do-file-name"></span>
+                                    <button type="button" class="do-file-clear" id="do-file-clear" title="Remove file">✕</button>
+                                </div>
+                                <textarea class="do-note" id="do-note-upload"
+                                          placeholder="Additional production notes (optional)" rows="2"></textarea>
+                            </div>
+
+                            <!-- Hire panel -->
+                            <div class="do-panel" id="do-panel-hire" style="display:none;">
+                                <div class="do-hire-info">
+                                    <i class="fa-light fa-circle-info"></i>
+                                    <span>
+                                        Our designers will contact you within 24 hours to discuss your requirements.
+                                        A <strong>₦5,000 design fee</strong> will be added to your order total.
+                                    </span>
+                                </div>
+                                <textarea class="do-note" id="do-note-hire"
+                                          placeholder="Describe your vision — colours, text, logo, references…" rows="3"></textarea>
+                            </div>
+
+                            <!-- Footer: Add to Cart -->
+                            <div class="do-footer">
+                                <button type="button" class="btn-do-add-cart" id="do-add-btn">
+                                    <span class="btn-spinner" id="do-spinner"></span>
+                                    <i class="fa-light fa-cart-shopping" id="do-btn-icon"></i>
+                                    <span id="do-btn-text">Add to Cart</span>
+                                </button>
+                            </div>
+                            <p class="do-feedback" id="do-feedback" aria-live="polite"></p>
+
+                        </div>
+                        <!-- /Design Options -->
+
+                        <!-- Meta -->
+                        <div class="product-meta mb-16" style="margin-top:20px;">
+                            {% if product.category %}
+                            <span><strong>Category:</strong> {{ product.category.name }}</span>
+                            {% endif %}
+                            <span><strong>SKU:</strong> TSL-{{ product.slug|upper|truncatechars:16 }}</span>
+                        </div>
+
+                        <!-- Tags -->
+                        {% if product.tags %}
+                        <div style="margin-top:10px;">
+                            <strong style="font-size:13px;color:#444;">Tags:</strong>
+                            {% for tag in product.tags %}
+                                <a href="{% url 'products' %}?tag={{ tag }}"
+                                   class="product-tag-pill">{{ tag }}</a>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Tabs -->
+            <div class="product-tabs">
+                <ul class="nav nav-tabs" id="productTab">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab"
+                                data-bs-target="#tab-desc">Description</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab"
+                                data-bs-target="#tab-variants">
+                            Variants
+                            {% if product.variants.count %}
+                            <span style="background:#1f6024;color:#fff;border-radius:10px;
+                                         font-size:10px;padding:1px 7px;margin-left:4px;">
+                                {{ product.variants.count }}
+                            </span>
+                            {% endif %}
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab"
+                                data-bs-target="#tab-shipping">Shipping &amp; Info</button>
+                    </li>
+                </ul>
+                <div class="tab-content" id="productTabContent">
+
+                    <div class="tab-pane fade show active" id="tab-desc">
+                        <p>{{ product.description }}</p>
+                        <ul style="margin-top:12px;padding-left:20px;">
+                            <li>Custom branding with your logo or design</li>
+                            <li>Minimum order quantities may apply — contact us for bulk pricing</li>
+                            <li>Available in the sizes and options listed above</li>
+                            <li>Turnaround time: 3–14 business days after artwork approval</li>
+                        </ul>
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-variants">
+                        {% if product.variants.all %}
+                        <div style="overflow-x:auto;">
+                            <table class="variants-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Size / Option</th>
+                                        <th>Colour / Finish</th>
+                                        <th>Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for v in product.variants.all %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>{{ v.size|default:"—" }}</td>
+                                        <td>{{ v.color|default:"—" }}</td>
+                                        <td style="color:#1f6024;font-weight:600;">
+                                            ₦{{ v.price|default:product.base_price|floatformat:0 }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p style="color:#888;">No variants listed for this product.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-shipping">
+                        <p><strong>Production Time:</strong> 3–14 business days after artwork approval.</p>
+                        <p><strong>Delivery:</strong> We deliver nationwide across Nigeria. Delivery times vary by location (Lagos, Abuja, PH: 1–3 days; other states: 3–7 days after dispatch).</p>
+                        <p><strong>Bulk Orders:</strong> Discounts available for large quantity orders. Contact us via WhatsApp or email for a custom quote.</p>
+                        <p><strong>Artwork Requirements:</strong> Provide print-ready files in PDF, AI, EPS or high-resolution PNG (300 DPI+). Our design team can assist if needed (design fee may apply).</p>
+                        <p><strong>Returns &amp; Refunds:</strong> Custom branded items are non-returnable unless there is a confirmed production defect. Please review your proof carefully before approval.</p>
+                        <p><strong>Payment:</strong> 50% deposit required to begin production. Balance due before delivery.</p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Related Products -->
+    {% if related_products %}
+    <section class="related-section">
+        <div class="container">
+            <h3>Related Products</h3>
+            <div class="row">
+                {% for rp in related_products %}
+                <div class="col-xl-3 col-lg-4 col-md-6 mb-24">
+                    <div class="related-card">
+                        <a href="{% url 'product_detail' rp.slug %}">
+                            <div class="related-card-img">
+                                {% if rp.image %}
+                                    <img src="{{ rp.image.url }}" alt="{{ rp.name }}">
+                                {% else %}
+                                    <div class="no-image-placeholder" style="min-height:180px;">
+                                        <i class="fa-light fa-image" style="font-size:32px;"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </a>
+                        <div class="related-card-body">
+                            <h5><a href="{% url 'product_detail' rp.slug %}">{{ rp.name }}</a></h5>
+                            <div class="price">
+                                {% if rp.sale_price %}
+                                    ₦{{ rp.sale_price|floatformat:0 }}
+                                    <del>₦{{ rp.base_price|floatformat:0 }}</del>
+                                {% else %}
+                                    ₦{{ rp.base_price|floatformat:0 }}
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'product_detail' rp.slug %}"
+                               style="display:inline-block;margin-top:8px;padding:5px 16px;
+                                      background:#1f6024;color:#fff;border-radius:4px;
+                                      font-size:12px;font-weight:600;text-decoration:none;">
+                                View
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+</main>
+
+<script>
+// ── Variant data from Django ───────────────────────────────────────
+const VARIANT_MAP    = {{ variant_map_json|safe }};
+const USER_LOGGED_IN = {{ user_logged_in|yesno:"true,false" }};
+const ADD_TO_CART_URL = "{% url 'add_to_cart' %}";
+const CSRF_TOKEN     = "{{ csrf_token }}";
+
+let selectedSize  = null;
+let selectedColor = null;
+
+// ── Variant helpers ────────────────────────────────────────────────
+function getSingleSize() {
+    const keys = Object.keys(VARIANT_MAP);
+    return keys.length === 1 ? keys[0] : null;
+}
+function getSingleColor() {
+    const s = selectedSize || getSingleSize();
+    if (!s || !VARIANT_MAP[s]) return null;
+    const keys = Object.keys(VARIANT_MAP[s]);
+    return keys.length === 1 ? keys[0] : null;
+}
+function getVariant() {
+    const s = selectedSize  || getSingleSize()  || '__any__';
+    const c = selectedColor || getSingleColor() || '__any__';
+    if (VARIANT_MAP[s] && VARIANT_MAP[s][c]) return VARIANT_MAP[s][c];
+    for (const sz of Object.keys(VARIANT_MAP))
+        for (const cl of Object.keys(VARIANT_MAP[sz]))
+            return VARIANT_MAP[sz][cl];
+    return null;
+}
+function updateVariantPrice() {
+    const v  = getVariant();
+    const el = document.getElementById('variant-price-display');
+    if (v) {
+        el.textContent = (selectedSize || selectedColor)
+            ? `Variant price: ₦${Number(v.price).toLocaleString()}`
+            : '';
+    }
+}
+
+// ── Size / colour selectors ────────────────────────────────────────
+function selectSize(btn, size) {
+    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedSize = size;
+    document.getElementById('selected-size-label').textContent = size;
+    updateVariantPrice();
+}
+function selectColor(btn, color) {
+    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedColor = color;
+    document.getElementById('selected-color-label').textContent = color;
+    updateVariantPrice();
+}
+
+// ── Qty ────────────────────────────────────────────────────────────
+function changeQty(delta) {
+    const input = document.getElementById('qty-input');
+    let val = parseInt(input.value || 1) + delta;
+    if (val < 1)   val = 1;
+    if (val > 999) val = 999;
+    input.value = val;
+}
+function clampQty(input) {
+    let val = parseInt(input.value || 1);
+    if (isNaN(val) || val < 1) val = 1;
+    if (val > 999) val = 999;
+    input.value = val;
+}
+
+// ── Design Option state ────────────────────────────────────────────
+let doSelectedOption = 'upload';
+let doSelectedFile   = null;
+
+function doSelectTab(btn) {
+    doSelectedOption = btn.dataset.option;
+    document.querySelectorAll('.do-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('do-panel-upload').style.display =
+        doSelectedOption === 'upload' ? '' : 'none';
+    document.getElementById('do-panel-hire').style.display =
+        doSelectedOption === 'hire' ? '' : 'none';
+    doSetFeedback('', '');
+}
+
+// ── Drag & drop / file input ───────────────────────────────────────
+(function initFileUpload() {
+    const dropzone   = document.getElementById('do-dropzone');
+    const fileInput  = document.getElementById('do-file-input');
+    const preview    = document.getElementById('do-file-preview');
+    const fileNameEl = document.getElementById('do-file-name');
+    const clearBtn   = document.getElementById('do-file-clear');
+
+    dropzone.addEventListener('dragover', e => {
+        e.preventDefault();
+        dropzone.classList.add('drag-over');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-over'));
+    dropzone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropzone.classList.remove('drag-over');
+        doSetFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', () => doSetFile(fileInput.files[0]));
+    clearBtn.addEventListener('click', () => {
+        doSelectedFile = null;
+        fileInput.value = '';
+        preview.classList.remove('show');
+        dropzone.style.display = '';
+        doSetFeedback('', '');
+    });
+
+    function doSetFile(file) {
+        if (!file) return;
+        const maxBytes = 10 * 1024 * 1024;
+        if (file.size > maxBytes) {
+            doSetFeedback('File too large — maximum 10 MB.', 'error');
+            return;
+        }
+        doSelectedFile = file;
+        fileNameEl.textContent = `${file.name}  (${(file.size / 1024).toFixed(1)} KB)`;
+        preview.classList.add('show');
+        dropzone.style.display = 'none';
+        doSetFeedback('', '');
+    }
+})();
+
+// ── Add to Cart (design options) ───────────────────────────────────
+document.getElementById('do-add-btn').addEventListener('click', async function () {
+
+    if (!USER_LOGGED_IN) {
+        showToast('Please log in to add items to your cart.', 'error');
+        return;
+    }
+
+    const variant = getVariant();
+    if (!variant) {
+        showToast('This product has no available variants.', 'error');
+        return;
+    }
+
+    // Enforce variant selection when multiple exist
+    const sizeKeys = Object.keys(VARIANT_MAP);
+    if (sizeKeys.length > 1 && !selectedSize) {
+        showToast('Please select a size / option first.', 'error');
+        return;
+    }
+    const colorKeys = selectedSize ? Object.keys(VARIANT_MAP[selectedSize] || {}) : [];
+    if (colorKeys.length > 1 && !selectedColor) {
+        showToast('Please select a colour / finish first.', 'error');
+        return;
+    }
+
+    // Enforce file upload when upload option is chosen
+    if (doSelectedOption === 'upload' && !doSelectedFile) {
+        doSetFeedback('Please upload your design file before adding to cart.', 'error');
+        return;
+    }
+
+    const quantity = parseInt(document.getElementById('qty-input').value || 1);
+    const note     = doSelectedOption === 'upload'
+        ? document.getElementById('do-note-upload').value
+        : document.getElementById('do-note-hire').value;
+
+    // Build FormData (supports file upload)
+    const formData = new FormData();
+    formData.append('variant_id',    variant.id);
+    formData.append('quantity',      quantity);
+    formData.append('design_option', doSelectedOption);
+    formData.append('note',          note);
+    if (doSelectedOption === 'upload' && doSelectedFile) {
+        formData.append('design_file', doSelectedFile);
+    }
+
+    // Spinner on
+    const btn     = document.getElementById('do-add-btn');
+    const spinner = document.getElementById('do-spinner');
+    const icon    = document.getElementById('do-btn-icon');
+    const text    = document.getElementById('do-btn-text');
+    btn.disabled         = true;
+    spinner.style.display = 'block';
+    icon.style.display    = 'none';
+    text.textContent      = 'Adding…';
+
+    try {
+        const res  = await fetch(ADD_TO_CART_URL, {
+            method:  'POST',
+            headers: { 'X-CSRFToken': CSRF_TOKEN },
+            body:    formData,
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            showToast(data.message, 'success');
+            doSetFeedback(data.message, 'success');
+            const badge = document.querySelector('.tp-header__icon-text');
+            if (badge) badge.textContent = data.cart_count;
+        } else {
+            if (data.error === 'login_required') {
+                showToast('Please log in to add items to your cart.', 'error');
+            } else {
+                const msg = data.error || 'Something went wrong. Please try again.';
+                showToast(msg, 'error');
+                doSetFeedback(msg, 'error');
+            }
+        }
+    } catch (_) {
+        showToast('Network error. Please check your connection.', 'error');
+        doSetFeedback('Network error. Please try again.', 'error');
+    } finally {
+        btn.disabled          = false;
+        spinner.style.display = 'none';
+        icon.style.display    = '';
+        text.textContent      = 'Add to Cart';
+    }
+});
+
+function doSetFeedback(msg, type) {
+    const el = document.getElementById('do-feedback');
+    el.textContent = msg;
+    el.className   = `do-feedback${type ? ' ' + type : ''}`;
+}
+
+// ── Toast ──────────────────────────────────────────────────────────
+let toastTimer = null;
+function showToast(message, type = 'success') {
+    const toast  = document.getElementById('cart-toast');
+    const msgEl  = document.getElementById('toast-message');
+    const iconEl = document.getElementById('toast-icon');
+    toast.classList.remove('toast-success', 'toast-error', 'show');
+    void toast.offsetWidth;
+    msgEl.textContent  = message;
+    iconEl.textContent = type === 'success' ? '✓' : '✕';
+    toast.classList.add(type === 'success' ? 'toast-success' : 'toast-error', 'show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 4000);
+}
+function hideToast() {
+    document.getElementById('cart-toast').classList.remove('show');
+}
+
+// ── Auto-select single size ────────────────────────────────────────
+(function autoSelect() {
+    const sizeKeys = Object.keys(VARIANT_MAP);
+    if (sizeKeys.length === 1) {
+        const btn = document.querySelector(`.size-btn[data-size="${sizeKeys[0]}"]`);
+        if (btn) selectSize(btn, sizeKeys[0]);
+    }
+})();
+</script>
+
+{% endblock contents %}

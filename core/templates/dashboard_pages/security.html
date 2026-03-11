@@ -1,0 +1,504 @@
+{% load static %}
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>Security | TSLBRANDS Customer Portal</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="{% static 'assets/img/logo/favicon.ico' %}">
+    <meta name="theme-color" content="#1f6024">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+        body { font-family: 'DM Sans', sans-serif; background: #f0f2f0; color: #111; -webkit-font-smoothing: antialiased; }
+        .tsl-dash-root { display: flex; min-height: 100vh; }
+
+        /* Shared sidebar/topbar */
+        .tsl-sidebar { width: 240px; min-height: 100vh; background: #fff; border-right: 1px solid #e8ede8; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 100; transition: transform 0.3s ease; }
+        .tsl-sidebar-logo { padding: 22px 20px; border-bottom: 1px solid #f0f4f0; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .tsl-sidebar-logo-mark { width: 36px; height: 36px; background: #fff; border-radius: 10px; border: 1px solid #e8ede8; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+        .tsl-sidebar-logo-mark img { width: 28px; height: 28px; object-fit: contain; display: block; }
+        .tsl-sidebar-logo-text { font-size: 15px; font-weight: 800; color: #111; letter-spacing: -0.3px; line-height: 1.1; }
+        .tsl-sidebar-logo-text span { display: block; font-size: 10px; font-weight: 500; color: #999; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+        .tsl-sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+        .tsl-nav-section-label { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #bbb; padding: 10px 12px 6px; }
+        .tsl-nav-link { display: flex; align-items: center; gap: 11px; padding: 10px 14px; border-radius: 10px; text-decoration: none; color: #666; font-size: 13.5px; font-weight: 500; transition: all 0.18s; position: relative; }
+        .tsl-nav-link svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .tsl-nav-link:hover { background: #f4f8f4; color: #1f6024; }
+        .tsl-nav-link.active { background: #eaf3eb; color: #1f6024; font-weight: 700; }
+        .tsl-nav-link.active::before { content: ''; position: absolute; left: 0; top: 20%; bottom: 20%; width: 3px; background: #1f6024; border-radius: 0 3px 3px 0; }
+        .tsl-nav-badge { margin-left: auto; background: #1f6024; color: #fff; font-size: 10px; font-weight: 700; border-radius: 20px; padding: 2px 7px; min-width: 18px; text-align: center; }
+        .tsl-sidebar-footer { padding: 14px 12px 18px; border-top: 1px solid #f0f4f0; }
+        .tsl-nav-link.logout { color: #e53935; }
+        .tsl-nav-link.logout:hover { background: #fff5f5; color: #c62828; }
+        .tsl-main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        .tsl-topbar { background: #fff; border-bottom: 1px solid #e8ede8; padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+        .tsl-topbar-left { display: flex; align-items: center; gap: 14px; }
+        .tsl-menu-btn { display: none; background: none; border: none; cursor: pointer; padding: 6px; color: #555; border-radius: 8px; transition: background 0.2s; align-items: center; }
+        .tsl-menu-btn:hover { background: #f4f8f4; }
+        .tsl-menu-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+        .tsl-page-title { font-size: 20px; font-weight: 800; color: #111; letter-spacing: -0.4px; }
+        .tsl-topbar-right { display: flex; align-items: center; gap: 14px; }
+        .tsl-welcome-text { font-size: 13.5px; color: #777; }
+        .tsl-welcome-text strong { color: #111; font-weight: 700; }
+        .tsl-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #a8e6ac, #1f6024); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff; flex-shrink: 0; cursor: pointer; border: 2px solid #e8ede8; transition: border-color 0.2s; user-select: none; }
+        .tsl-avatar:hover { border-color: #1f6024; }
+        .tsl-content { padding: 32px; flex: 1; }
+        .tsl-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 90; }
+        @keyframes tsl-fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ── SECURITY PAGE ─── */
+        .security-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .security-layout.full { grid-template-columns: 1fr; }
+
+        .sec-card { background: #fff; border-radius: 16px; border: 1px solid #e8ede8; overflow: hidden; animation: tsl-fadeUp 0.45s ease both; }
+        .sec-card:nth-child(1) { animation-delay: 0.04s; }
+        .sec-card:nth-child(2) { animation-delay: 0.10s; }
+        .sec-card:nth-child(3) { animation-delay: 0.16s; }
+        .sec-card:nth-child(4) { animation-delay: 0.22s; }
+        .sec-card-header { padding: 20px 24px; border-bottom: 1px solid #f4f7f4; display: flex; align-items: center; gap: 12px; }
+        .sec-card-header-icon { width: 38px; height: 38px; border-radius: 10px; background: #eaf3eb; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .sec-card-header-icon svg { width: 18px; height: 18px; stroke: #1f6024; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .sec-card-header-icon.danger { background: #fde8e8; }
+        .sec-card-header-icon.danger svg { stroke: #c62828; }
+        .sec-card-header-icon.warn { background: #fff3e0; }
+        .sec-card-header-icon.warn svg { stroke: #e65100; }
+        .sec-card-title { font-size: 14px; font-weight: 700; color: #111; }
+        .sec-card-subtitle { font-size: 12px; color: #aaa; margin-top: 2px; }
+        .sec-card-body { padding: 22px 24px; }
+
+        /* Status indicator */
+        .sec-status { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; }
+        .sec-status.good { background: #eaf3eb; }
+        .sec-status.warn { background: #fff3e0; }
+        .sec-status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .sec-status.good .sec-status-dot { background: #1f6024; }
+        .sec-status.warn .sec-status-dot { background: #e65100; }
+        .sec-status-text { font-size: 12.5px; font-weight: 600; }
+        .sec-status.good .sec-status-text { color: #1f6024; }
+        .sec-status.warn .sec-status-text { color: #e65100; }
+
+        /* Form */
+        .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+        .form-group:last-of-type { margin-bottom: 0; }
+        .form-group label { font-size: 12px; font-weight: 700; color: #555; }
+        .form-group input { width: 100%; padding: 10px 14px; border: 1.5px solid #e0e6e0; border-radius: 10px; font-size: 13.5px; font-family: inherit; color: #111; background: #fafcfa; transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
+        .form-group input:focus { border-color: #1f6024; box-shadow: 0 0 0 3px rgba(31,96,36,0.08); background: #fff; }
+        .input-wrap { position: relative; }
+        .input-wrap input { padding-right: 44px; }
+        .input-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px; color: #aaa; transition: color 0.15s; }
+        .input-eye:hover { color: #555; }
+        .input-eye svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* Password strength */
+        .pw-strength { margin-top: 6px; }
+        .pw-strength-bar { display: flex; gap: 4px; margin-bottom: 4px; }
+        .pw-strength-seg { flex: 1; height: 4px; border-radius: 99px; background: #e8ede8; transition: background 0.3s; }
+        .pw-strength-label { font-size: 11px; font-weight: 600; color: #aaa; }
+        .pw-weak   .pw-strength-seg:nth-child(1) { background: #e53935; }
+        .pw-fair   .pw-strength-seg:nth-child(-n+2) { background: #ff9800; }
+        .pw-good   .pw-strength-seg:nth-child(-n+3) { background: #43a047; }
+        .pw-strong .pw-strength-seg { background: #1f6024; }
+
+        .form-actions { padding-top: 14px; border-top: 1px solid #f4f7f4; margin-top: 16px; display: flex; justify-content: flex-end; }
+        .btn-primary { padding: 9px 20px; border: none; border-radius: 9px; background: #1f6024; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; font-family: inherit; transition: background 0.18s; }
+        .btn-primary:hover { background: #174d1b; }
+        .btn-danger { padding: 9px 20px; border: none; border-radius: 9px; background: #e53935; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; font-family: inherit; transition: background 0.18s; }
+        .btn-danger:hover { background: #c62828; }
+
+        /* Toggle switch */
+        .sec-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #f4f7f4; }
+        .sec-toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .sec-toggle-row:first-child { padding-top: 0; }
+        .sec-toggle-info h5 { font-size: 13.5px; font-weight: 700; color: #111; margin-bottom: 3px; }
+        .sec-toggle-info p  { font-size: 12px; color: #aaa; line-height: 1.4; }
+        .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; inset: 0; background: #e0e6e0; border-radius: 99px; cursor: pointer; transition: background 0.2s; }
+        .toggle-slider::before { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: transform 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+        .toggle input:checked + .toggle-slider { background: #1f6024; }
+        .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+        /* Sessions */
+        .session-list { display: flex; flex-direction: column; gap: 12px; }
+        .session-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #fafcfa; border: 1px solid #f0f4f0; border-radius: 12px; }
+        .session-icon { width: 38px; height: 38px; border-radius: 10px; background: #eaf3eb; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 17px; }
+        .session-info { flex: 1; }
+        .session-device { font-size: 13px; font-weight: 700; color: #111; }
+        .session-meta   { font-size: 11.5px; color: #aaa; margin-top: 2px; font-family: 'DM Mono', monospace; }
+        .session-current { display: inline-flex; align-items: center; gap: 4px; background: #eaf3eb; color: #1f6024; font-size: 10px; font-weight: 700; border-radius: 6px; padding: 2px 7px; margin-left: 6px; }
+        .session-revoke { background: none; border: 1.5px solid #e8ede8; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; color: #e53935; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+        .session-revoke:hover { background: #fff5f5; border-color: #e53935; }
+
+        /* Danger zone */
+        .danger-zone { background: #fff; border-radius: 16px; border: 1.5px solid #fde8e8; overflow: hidden; animation: tsl-fadeUp 0.45s ease 0.28s both; margin-top: 20px; }
+        .danger-zone-header { padding: 18px 24px; background: #fff8f8; border-bottom: 1px solid #fde8e8; display: flex; align-items: center; gap: 10px; }
+        .danger-zone-header h4 { font-size: 14px; font-weight: 700; color: #c62828; }
+        .danger-zone-body { padding: 20px 24px; }
+        .danger-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #fde8e8; }
+        .danger-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .danger-row:first-child { padding-top: 0; }
+        .danger-row-info h5 { font-size: 13.5px; font-weight: 700; color: #333; margin-bottom: 3px; }
+        .danger-row-info p  { font-size: 12px; color: #aaa; }
+
+        /* Toast */
+        .tsl-toast-container { position: fixed; top: 20px; right: 20px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        .tsl-toast { background: #fff; border-radius: 12px; padding: 14px 16px 14px 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.12); display: flex; align-items: flex-start; gap: 10px; min-width: 280px; max-width: 360px; pointer-events: all; animation: toastIn 0.3s ease; border-left: 3px solid #1f6024; }
+        .tsl-toast.error { border-left-color: #e53935; }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        .tsl-toast-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+        .tsl-toast-body { flex: 1; }
+        .tsl-toast-title { font-size: 13px; font-weight: 700; color: #111; }
+        .tsl-toast-msg { font-size: 12px; color: #888; margin-top: 2px; }
+
+        @media (max-width: 900px) { .security-layout { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { .tsl-sidebar { transform: translateX(-100%); } .tsl-sidebar.open { transform: translateX(0); box-shadow: 4px 0 30px rgba(0,0,0,0.12); } .tsl-overlay.open { display: block; } .tsl-main { margin-left: 0; } .tsl-menu-btn { display: flex; } .tsl-content { padding: 20px 16px; } .tsl-topbar { padding: 0 16px; } .tsl-welcome-text { display: none; } }
+    </style>
+</head>
+<body>
+<div class="tsl-dash-root">
+
+    <aside class="tsl-sidebar" id="tslSidebar">
+        <a href="/" class="tsl-sidebar-logo">
+            <div class="tsl-sidebar-logo-mark"><img src="{% static 'assets/img/logo/logo.png' %}" alt="TSLBRANDS"></div>
+            <div class="tsl-sidebar-logo-text">TSLBRANDS<span>Customer Portal</span></div>
+        </a>
+        <nav class="tsl-sidebar-nav">
+            <div class="tsl-nav-section-label">Main</div>
+            <a href="/dashboard/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
+            <a href="/dashboard/profile/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Profile
+            </a>
+            <a href="/dashboard/orders/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                Orders
+                {% if orders_pending %}<span class="tsl-nav-badge">{{ orders_pending }}</span>{% endif %}
+            </a>
+            <a href="/dashboard/uploads/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                Upload History
+            </a>
+            <div class="tsl-nav-section-label" style="margin-top:8px;">Account</div>
+            <a href="/dashboard/security/" class="tsl-nav-link active">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Security
+            </a>
+        </nav>
+        <div class="tsl-sidebar-footer">
+            <a href="/logout/" class="tsl-nav-link logout">
+                <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <div class="tsl-overlay" id="tslOverlay"></div>
+
+    <div class="tsl-main">
+        <header class="tsl-topbar">
+            <div class="tsl-topbar-left">
+                <button class="tsl-menu-btn" id="tslMenuBtn" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <span class="tsl-page-title">Security</span>
+            </div>
+            <div class="tsl-topbar-right">
+                <span class="tsl-welcome-text">Welcome, <strong>{{ user.full_name }}</strong></span>
+                <div class="tsl-avatar">{{ user.initials }}</div>
+            </div>
+        </header>
+
+        <div class="tsl-content">
+
+            <div class="security-layout">
+
+                <!-- Change password -->
+                <div class="sec-card">
+                    <div class="sec-card-header">
+                        <div class="sec-card-header-icon">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </div>
+                        <div>
+                            <div class="sec-card-title">Change Password</div>
+                            <div class="sec-card-subtitle">Last changed: {{ last_password_change|default:"Never" }}</div>
+                        </div>
+                    </div>
+                    <div class="sec-card-body">
+                        <div class="sec-status good">
+                            <div class="sec-status-dot"></div>
+                            <span class="sec-status-text">Password is set and secure</span>
+                        </div>
+                        <form method="POST" action="/dashboard/security/change-password/" id="pwForm">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label>Current Password</label>
+                                <div class="input-wrap">
+                                    <input type="password" name="current_password" id="currentPw" placeholder="Enter current password" autocomplete="current-password">
+                                    <button type="button" class="input-eye" onclick="togglePw('currentPw', this)">
+                                        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <div class="input-wrap">
+                                    <input type="password" name="new_password" id="newPw" placeholder="Min. 8 characters" autocomplete="new-password" oninput="checkStrength(this.value)">
+                                    <button type="button" class="input-eye" onclick="togglePw('newPw', this)">
+                                        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </button>
+                                </div>
+                                <div class="pw-strength" id="pwStrength">
+                                    <div class="pw-strength-bar">
+                                        <div class="pw-strength-seg"></div>
+                                        <div class="pw-strength-seg"></div>
+                                        <div class="pw-strength-seg"></div>
+                                        <div class="pw-strength-seg"></div>
+                                    </div>
+                                    <span class="pw-strength-label" id="pwLabel">Enter a password</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm New Password</label>
+                                <div class="input-wrap">
+                                    <input type="password" name="confirm_password" id="confirmPw" placeholder="Repeat new password" autocomplete="new-password">
+                                    <button type="button" class="input-eye" onclick="togglePw('confirmPw', this)">
+                                        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary" id="changePwBtn">Update Password</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Preferences & sessions -->
+                <div style="display:flex;flex-direction:column;gap:20px;">
+
+                    <!-- Notifications & preferences -->
+                    <div class="sec-card">
+                        <div class="sec-card-header">
+                            <div class="sec-card-header-icon">
+                                <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                            </div>
+                            <div>
+                                <div class="sec-card-title">Notifications & Privacy</div>
+                                <div class="sec-card-subtitle">Control how we contact you</div>
+                            </div>
+                        </div>
+                        <div class="sec-card-body">
+                            <div class="sec-toggle-row">
+                                <div class="sec-toggle-info">
+                                    <h5>Order updates via email</h5>
+                                    <p>Get notified when your order status changes</p>
+                                </div>
+                                <label class="toggle">
+                                    <input type="checkbox" checked onchange="savePref('order_emails', this.checked)">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="sec-toggle-row">
+                                <div class="sec-toggle-info">
+                                    <h5>Promotional emails</h5>
+                                    <p>Deals, new products and special offers</p>
+                                </div>
+                                <label class="toggle">
+                                    <input type="checkbox" {% if user.promo_emails %}checked{% endif %} onchange="savePref('promo_emails', this.checked)">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="sec-toggle-row">
+                                <div class="sec-toggle-info">
+                                    <h5>WhatsApp notifications</h5>
+                                    <p>Order alerts sent to your phone number</p>
+                                </div>
+                                <label class="toggle">
+                                    <input type="checkbox" {% if user.whatsapp_notifs %}checked{% endif %} onchange="savePref('whatsapp_notifs', this.checked)">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active sessions -->
+                    <div class="sec-card">
+                        <div class="sec-card-header">
+                            <div class="sec-card-header-icon">
+                                <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                            </div>
+                            <div>
+                                <div class="sec-card-title">Active Sessions</div>
+                                <div class="sec-card-subtitle">Devices currently logged in</div>
+                            </div>
+                        </div>
+                        <div class="sec-card-body">
+                            <div class="session-list">
+                                <!-- Current session -->
+                                <div class="session-item">
+                                    <div class="session-icon">💻</div>
+                                    <div class="session-info">
+                                        <div class="session-device">
+                                            This device
+                                            <span class="session-current">● Current</span>
+                                        </div>
+                                        <div class="session-meta">{{ request.META.HTTP_USER_AGENT|truncatechars:40 }}</div>
+                                    </div>
+                                </div>
+                                {% for session in other_sessions %}
+                                <div class="session-item" id="session-{{ session.id }}">
+                                    <div class="session-icon">📱</div>
+                                    <div class="session-info">
+                                        <div class="session-device">{{ session.device }}</div>
+                                        <div class="session-meta">{{ session.ip }} · {{ session.last_seen|timesince }} ago</div>
+                                    </div>
+                                    <button class="session-revoke" onclick="revokeSession('{{ session.id }}', this)">Revoke</button>
+                                </div>
+                                {% empty %}
+                                <p style="font-size:12.5px;color:#aaa;text-align:center;padding:12px 0;">No other active sessions.</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Danger zone -->
+            <div class="danger-zone">
+                <div class="danger-zone-header">
+                    <span style="font-size:16px;">⚠️</span>
+                    <h4>Danger Zone</h4>
+                </div>
+                <div class="danger-zone-body">
+                    <div class="danger-row">
+                        <div class="danger-row-info">
+                            <h5>Deactivate Account</h5>
+                            <p>Temporarily disable your account. You can reactivate by contacting support.</p>
+                        </div>
+                        <button class="btn-danger" onclick="confirmAction('deactivate')">Deactivate</button>
+                    </div>
+                    <div class="danger-row">
+                        <div class="danger-row-info">
+                            <h5>Delete Account</h5>
+                            <p>Permanently delete your account and all associated data. This cannot be undone.</p>
+                        </div>
+                        <button class="btn-danger" onclick="confirmAction('delete')">Delete Account</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="tsl-toast-container" id="toastContainer"></div>
+
+<script>
+(function () {
+    var sidebar = document.getElementById('tslSidebar');
+    var overlay = document.getElementById('tslOverlay');
+    var menuBtn = document.getElementById('tslMenuBtn');
+    function openSidebar()  { sidebar.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('open'); document.body.style.overflow = ''; }
+    if (menuBtn) menuBtn.addEventListener('click', openSidebar);
+    if (overlay) overlay.addEventListener('click', closeSidebar);
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeSidebar(); });
+
+    // Toast
+    window.showToast = function(title, msg, type) {
+        var c = document.getElementById('toastContainer');
+        var t = document.createElement('div');
+        t.className = 'tsl-toast' + (type === 'error' ? ' error' : '');
+        t.innerHTML = '<div class="tsl-toast-icon">' + (type === 'error' ? '❌' : '✅') + '</div><div class="tsl-toast-body"><div class="tsl-toast-title">' + title + '</div><div class="tsl-toast-msg">' + msg + '</div></div>';
+        c.appendChild(t);
+        setTimeout(function() { t.style.opacity = '0'; t.style.transition = 'opacity 0.4s'; setTimeout(function() { t.remove(); }, 400); }, 4500);
+    };
+
+    // Password form
+    var pwForm = document.getElementById('pwForm');
+    if (pwForm) {
+        pwForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var np = document.getElementById('newPw').value;
+            var cp = document.getElementById('confirmPw').value;
+            if (np !== cp) { showToast('Passwords do not match', 'New password and confirmation must match.', 'error'); return; }
+            if (np.length < 8) { showToast('Password too short', 'Use at least 8 characters.', 'error'); return; }
+            var btn = document.getElementById('changePwBtn');
+            btn.textContent = 'Updating…'; btn.disabled = true;
+            fetch(pwForm.action, { method: 'POST', body: new FormData(pwForm), headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (d.success) { showToast('Password updated', 'Your new password is active.', 'success'); pwForm.reset(); }
+                else { showToast('Update failed', d.message || 'Check your current password.', 'error'); }
+            })
+            .catch(function() { showToast('Error', 'Something went wrong.', 'error'); })
+            .finally(function() { btn.textContent = 'Update Password'; btn.disabled = false; });
+        });
+    }
+})();
+
+// Password toggle
+function togglePw(id, btn) {
+    var inp = document.getElementById(id);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+// Password strength
+function checkStrength(val) {
+    var el = document.getElementById('pwStrength');
+    var lbl = document.getElementById('pwLabel');
+    el.className = 'pw-strength';
+    if (!val) { lbl.textContent = 'Enter a password'; return; }
+    var score = 0;
+    if (val.length >= 8)  score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^a-zA-Z0-9]/.test(val)) score++;
+    var map = ['pw-weak','pw-fair','pw-good','pw-strong'];
+    var labels = ['Weak','Fair','Good','Strong'];
+    el.classList.add(map[score - 1] || 'pw-weak');
+    lbl.textContent = labels[score - 1] || 'Weak';
+}
+
+// Toggle preference
+function savePref(key, val) {
+    fetch('/dashboard/security/preferences/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '', 'X-Requested-With': 'XMLHttpRequest' },
+        body: JSON.stringify({ key: key, value: val })
+    }).then(function(r) { return r.json(); })
+    .then(function(d) { if (d.success) showToast('Preference saved', '', 'success'); });
+}
+
+// Revoke session
+function revokeSession(id, btn) {
+    if (!confirm('Revoke this session?')) return;
+    fetch('/dashboard/security/sessions/' + id + '/revoke/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '', 'X-Requested-With': 'XMLHttpRequest' }
+    }).then(function(r) { return r.json(); })
+    .then(function(d) { if (d.success) { document.getElementById('session-' + id)?.remove(); showToast('Session revoked', 'Device has been logged out.', 'success'); } });
+}
+
+// Danger actions
+function confirmAction(type) {
+    var msg = type === 'delete'
+        ? 'Are you absolutely sure? This will permanently delete your account and all data.'
+        : 'Deactivate your account? You can contact support to reactivate.';
+    if (confirm(msg)) {
+        window.location.href = '/dashboard/security/' + type + '-account/';
+    }
+}
+</script>
+</body>
+</html>

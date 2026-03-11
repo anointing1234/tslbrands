@@ -1,0 +1,724 @@
+{% load static %}
+{% load humanize %}
+<!doctype html>
+<html class="no-js" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+
+    <!-- Title -->
+    <title>Dashboard | TSLBRANDS Customer Portal</title>
+
+    <!-- SEO Meta — noindex since this is a private authenticated page -->
+    <meta name="description" content="Manage your TSLBRANDS orders, design uploads, and account settings from your personal dashboard.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="author" content="TSLBRANDS">
+
+    <!-- Mobile -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Favicon -->
+    <link rel="icon" href="{% static 'assets/img/logo/favicon.ico' %}">
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#1f6024">
+
+    <!-- Fonts — preconnect first for speed, then load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Your existing site CSS (optional — keep if you use it globally) -->
+    <link rel="stylesheet" href="{% static 'assets/css/satoshi.css' %}">
+
+    <style>
+        /* ── Reset & Base ────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f0f2f0;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .tsl-dash-root {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── SIDEBAR ─────────────────────────────────────── */
+        .tsl-sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: #fff;
+            border-right: 1px solid #e8ede8;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .tsl-sidebar-logo {
+            padding: 22px 20px;
+            border-bottom: 1px solid #f0f4f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .tsl-sidebar-logo-mark {
+            width: 36px; height: 36px;
+            background: #fff;
+            border-radius: 10px;
+            border: 1px solid #e8ede8;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .tsl-sidebar-logo-mark img {
+            width: 28px; height: 28px;
+            object-fit: contain;
+            display: block;
+        }
+        .tsl-sidebar-logo-text {
+            font-size: 15px;
+            font-weight: 800;
+            color: #111;
+            letter-spacing: -0.3px;
+            line-height: 1.1;
+        }
+        .tsl-sidebar-logo-text span {
+            display: block;
+            font-size: 10px;
+            font-weight: 500;
+            color: #999;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .tsl-sidebar-nav {
+            flex: 1;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow-y: auto;
+        }
+
+        .tsl-nav-section-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: #bbb;
+            padding: 10px 12px 6px;
+        }
+
+        .tsl-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #666;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: all 0.18s;
+            position: relative;
+        }
+        .tsl-nav-link svg {
+            width: 17px; height: 17px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .tsl-nav-link:hover { background: #f4f8f4; color: #1f6024; }
+        .tsl-nav-link.active { background: #eaf3eb; color: #1f6024; font-weight: 700; }
+        .tsl-nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 20%; bottom: 20%;
+            width: 3px;
+            background: #1f6024;
+            border-radius: 0 3px 3px 0;
+        }
+
+        .tsl-nav-badge {
+            margin-left: auto;
+            background: #1f6024;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 20px;
+            padding: 2px 7px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .tsl-sidebar-footer {
+            padding: 14px 12px 18px;
+            border-top: 1px solid #f0f4f0;
+        }
+        .tsl-nav-link.logout { color: #e53935; }
+        .tsl-nav-link.logout:hover { background: #fff5f5; color: #c62828; }
+
+        /* ── MAIN CONTENT ────────────────────────────────── */
+        .tsl-main {
+            margin-left: 240px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .tsl-topbar {
+            background: #fff;
+            border-bottom: 1px solid #e8ede8;
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .tsl-topbar-left { display: flex; align-items: center; gap: 14px; }
+
+        .tsl-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            color: #555;
+            border-radius: 8px;
+            transition: background 0.2s;
+            align-items: center;
+        }
+        .tsl-menu-btn:hover { background: #f4f8f4; }
+        .tsl-menu-btn svg {
+            width: 20px; height: 20px;
+            stroke: currentColor; fill: none;
+            stroke-width: 2; stroke-linecap: round;
+        }
+
+        .tsl-page-title { font-size: 20px; font-weight: 800; color: #111; letter-spacing: -0.4px; }
+        .tsl-topbar-right { display: flex; align-items: center; gap: 14px; }
+
+        .tsl-welcome-text { font-size: 13.5px; color: #777; }
+        .tsl-welcome-text strong { color: #111; font-weight: 700; }
+
+        .tsl-avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a8e6ac, #1f6024);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 800; color: #fff;
+            flex-shrink: 0; cursor: pointer;
+            border: 2px solid #e8ede8;
+            transition: border-color 0.2s;
+            user-select: none;
+        }
+        .tsl-avatar:hover { border-color: #1f6024; }
+
+        .tsl-content { padding: 32px; flex: 1; }
+
+        /* ── Greeting Banner ─────────────────────────────── */
+        .tsl-greeting {
+            background: #1f6024;
+            border-radius: 18px;
+            padding: 28px 32px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .tsl-greeting::before {
+            content: '';
+            position: absolute;
+            width: 300px; height: 300px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.08);
+            top: -120px; right: -80px;
+        }
+        .tsl-greeting::after {
+            content: '';
+            position: absolute;
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.07);
+            bottom: -60px; left: 40%;
+        }
+        .tsl-greeting-text { position: relative; z-index: 2; }
+        .tsl-greeting-text h2 {
+            font-size: 22px; font-weight: 800; color: #fff;
+            letter-spacing: -0.4px; margin-bottom: 6px;
+        }
+        .tsl-greeting-text p { font-size: 13.5px; color: rgba(255,255,255,0.65); line-height: 1.5; }
+
+        .tsl-greeting-cid {
+            position: relative; z-index: 2;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 12px 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .tsl-greeting-cid span {
+            display: block;
+            font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+            text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 4px;
+        }
+        .tsl-greeting-cid strong {
+            font-family: 'DM Mono', monospace;
+            font-size: 15px; font-weight: 500; color: #fff; letter-spacing: 1px;
+        }
+
+        /* ── Stat Cards ──────────────────────────────────── */
+        .tsl-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .tsl-stat-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px 24px 22px;
+            border: 1px solid #e8ede8;
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow 0.2s, transform 0.2s;
+            animation: tsl-fadeUp 0.5s ease both;
+        }
+        .tsl-stat-card:hover { box-shadow: 0 8px 32px rgba(31,96,36,0.1); transform: translateY(-2px); }
+        .tsl-stat-card:nth-child(1) { animation-delay: 0.05s; }
+        .tsl-stat-card:nth-child(2) { animation-delay: 0.12s; }
+        .tsl-stat-card:nth-child(3) { animation-delay: 0.19s; }
+
+        @keyframes tsl-fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .tsl-stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 80px; height: 80px;
+            border-radius: 0 16px 0 80px;
+            opacity: 0.06;
+        }
+        .tsl-stat-card--green::before  { background: #1f6024; }
+        .tsl-stat-card--blue::before   { background: #1565c0; }
+        .tsl-stat-card--orange::before { background: #e65100; }
+
+        .tsl-stat-icon {
+            width: 42px; height: 42px;
+            border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 18px;
+            font-size: 18px;
+        }
+        .tsl-stat-card--green  .tsl-stat-icon { background: #eaf3eb; }
+        .tsl-stat-card--blue   .tsl-stat-icon { background: #e3f2fd; }
+        .tsl-stat-card--orange .tsl-stat-icon { background: #fff3e0; }
+
+        .tsl-stat-num {
+            font-size: 36px; font-weight: 800; color: #111;
+            line-height: 1; letter-spacing: -1px; margin-bottom: 6px;
+            font-family: 'DM Mono', monospace;
+        }
+        .tsl-stat-label { font-size: 13px; color: #888; font-weight: 500; }
+        .tsl-stat-trend {
+            position: absolute; bottom: 22px; right: 22px;
+            font-size: 11px; font-weight: 700; color: #bbb;
+        }
+
+        /* ── Two-col Row ─────────────────────────────────── */
+        .tsl-two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .tsl-card {
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid #e8ede8;
+            overflow: hidden;
+            animation: tsl-fadeUp 0.5s ease 0.25s both;
+        }
+        .tsl-card-header {
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid #f4f7f4;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .tsl-card-header h4 { font-size: 14px; font-weight: 700; color: #111; letter-spacing: -0.2px; }
+        .tsl-card-header a { font-size: 12px; color: #1f6024; font-weight: 600; text-decoration: none; }
+        .tsl-card-header a:hover { text-decoration: underline; }
+        .tsl-card-body { padding: 20px 24px; }
+
+        .tsl-empty { text-align: center; padding: 32px 20px; }
+        .tsl-empty-icon {
+            width: 56px; height: 56px; border-radius: 16px;
+            background: #f4f8f4;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 14px; font-size: 22px;
+        }
+        .tsl-empty h5 { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 5px; }
+        .tsl-empty p  { font-size: 12.5px; color: #aaa; line-height: 1.5; margin-bottom: 16px; }
+        .tsl-empty-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #1f6024; color: #fff; border: none;
+            border-radius: 8px; padding: 9px 18px;
+            font-size: 12.5px; font-weight: 700;
+            cursor: pointer; text-decoration: none;
+            transition: background 0.2s; font-family: inherit;
+        }
+        .tsl-empty-btn:hover { background: #174d1b; }
+
+        .tsl-quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .tsl-action-btn {
+            display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+            padding: 14px 16px;
+            border: 1.5px solid #e8ede8; border-radius: 12px;
+            background: #fff; cursor: pointer; text-decoration: none;
+            transition: all 0.2s;
+        }
+        .tsl-action-btn:hover { border-color: #1f6024; background: #f4f9f4; }
+        .tsl-action-icon { font-size: 18px; }
+        .tsl-action-btn strong { font-size: 12.5px; font-weight: 700; color: #111; display: block; }
+        .tsl-action-btn span  { font-size: 11px; color: #aaa; }
+
+        /* ── Info Row ────────────────────────────────────── */
+        .tsl-info-row {
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid #e8ede8;
+            padding: 20px 24px;
+            display: flex; align-items: center; gap: 16px;
+            animation: tsl-fadeUp 0.5s ease 0.32s both;
+        }
+        .tsl-info-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: #43a047; flex-shrink: 0;
+            box-shadow: 0 0 0 3px rgba(67,160,71,0.15);
+        }
+        .tsl-info-row p { font-size: 13px; color: #666; line-height: 1.5; }
+        .tsl-info-row p strong { color: #111; font-weight: 700; }
+        .tsl-info-row a { color: #1f6024; font-weight: 600; text-decoration: none; }
+        .tsl-info-row a:hover { text-decoration: underline; }
+
+        /* ── Mobile overlay ──────────────────────────────── */
+        .tsl-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 90;
+        }
+
+        /* ── Responsive ──────────────────────────────────── */
+        @media (max-width: 1024px) {
+            .tsl-two-col { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .tsl-sidebar { transform: translateX(-100%); }
+            .tsl-sidebar.open { transform: translateX(0); box-shadow: 4px 0 30px rgba(0,0,0,0.12); }
+            .tsl-overlay.open { display: block; }
+            .tsl-main { margin-left: 0; }
+            .tsl-menu-btn { display: flex; }
+            .tsl-stats-grid { grid-template-columns: 1fr; }
+            .tsl-greeting { flex-direction: column; gap: 18px; align-items: flex-start; }
+            .tsl-content { padding: 20px 16px; }
+            .tsl-topbar { padding: 0 16px; }
+            .tsl-quick-actions { grid-template-columns: 1fr; }
+            .tsl-welcome-text { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="tsl-dash-root">
+
+    <!-- ── SIDEBAR ──────────────────────────────────── -->
+    <aside class="tsl-sidebar" id="tslSidebar">
+
+        <a href="/" class="tsl-sidebar-logo">
+            <div class="tsl-sidebar-logo-mark">
+                <img src="{% static 'assets/img/logo/logo.png' %}" alt="TSLBRANDS logo">
+            </div>
+            <div class="tsl-sidebar-logo-text">
+                TSLBRANDS
+                <span>Customer Portal</span>
+            </div>
+        </a>
+
+        <nav class="tsl-sidebar-nav">
+            <div class="tsl-nav-section-label">Main</div>
+
+            <a href="/dashboard/" class="tsl-nav-link active">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
+
+            <a href="/dashboard/profile/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Profile
+            </a>
+
+            <a href="/dashboard/orders/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                Orders
+                {% if orders_pending %}
+                <span class="tsl-nav-badge">{{ orders_pending }}</span>
+                {% endif %}
+            </a>
+
+            <a href="/dashboard/uploads/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                Upload History
+            </a>
+
+            <div class="tsl-nav-section-label" style="margin-top:8px;">Account</div>
+
+            <a href="/dashboard/security/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Security
+            </a>
+        </nav>
+
+        <div class="tsl-sidebar-footer">
+            <a href="/logout/" class="tsl-nav-link logout">
+                <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <div class="tsl-overlay" id="tslOverlay"></div>
+
+    <!-- ── MAIN ─────────────────────────────────────── -->
+    <div class="tsl-main">
+
+        <header class="tsl-topbar">
+            <div class="tsl-topbar-left">
+                <button class="tsl-menu-btn" id="tslMenuBtn" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24">
+                        <line x1="3" y1="6"  x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <span class="tsl-page-title">Dashboard</span>
+            </div>
+            <div class="tsl-topbar-right">
+                <span class="tsl-welcome-text">Welcome, <strong>{{ user.full_name }}</strong></span>
+                <div class="tsl-avatar" title="{{ user.full_name }}">{{ user.initials }}</div>
+            </div>
+        </header>
+
+        <div class="tsl-content">
+
+            <!-- Greeting banner -->
+            <div class="tsl-greeting">
+                <div class="tsl-greeting-text">
+                    <h2>Good to see you, {{ user.first_name }}! 👋</h2>
+                    <p>Here's a quick overview of your account activity.</p>
+                </div>
+                <div class="tsl-greeting-cid">
+                    <span>Customer ID</span>
+                    <strong>{{ customer_id|default:"CU000000" }}</strong>
+                </div>
+            </div>
+
+            <!-- Stat cards -->
+            <div class="tsl-stats-grid">
+                <div class="tsl-stat-card tsl-stat-card--green">
+                    <div class="tsl-stat-icon">✅</div>
+                    <div class="tsl-stat-num">{{ orders_completed|default:"0" }}</div>
+                    <div class="tsl-stat-label">Orders completed</div>
+                    <div class="tsl-stat-trend">All time</div>
+                </div>
+                <div class="tsl-stat-card tsl-stat-card--blue">
+                    <div class="tsl-stat-icon">🎨</div>
+                    <div class="tsl-stat-num">{{ designs_uploaded|default:"0" }}</div>
+                    <div class="tsl-stat-label">Designs uploaded</div>
+                    <div class="tsl-stat-trend">Total files</div>
+                </div>
+                <div class="tsl-stat-card tsl-stat-card--orange">
+                    <div class="tsl-stat-icon">⏳</div>
+                    <div class="tsl-stat-num">{{ orders_pending|default:"0" }}</div>
+                    <div class="tsl-stat-label">Orders pending</div>
+                    <div class="tsl-stat-trend">In progress</div>
+                </div>
+            </div>
+
+            <!-- Two column -->
+            <div class="tsl-two-col">
+
+                <div class="tsl-card">
+                    <div class="tsl-card-header">
+                        <h4>Recent Orders</h4>
+                        <a href="/dashboard/orders/">View all →</a>
+                    </div>
+                    <div class="tsl-card-body">
+                       {% if recent_orders %}
+    <div style="display:flex;flex-direction:column;gap:0;">
+        {% for order in recent_orders %}
+        <a href="/dashboard/orders/{{ order.id }}/"
+           style="display:flex;align-items:center;justify-content:space-between;
+                  padding:11px 0;border-bottom:1px solid #f4f7f4;
+                  text-decoration:none;gap:12px;transition:background 0.15s;"
+           onmouseover="this.style.background='#fafcfa'"
+           onmouseout="this.style.background=''">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <div style="width:34px;height:34px;border-radius:9px;background:#f0f4f0;
+                            display:flex;align-items:center;justify-content:center;
+                            flex-shrink:0;font-size:14px;">
+                    {% if order.status == 'completed' %}✅
+                    {% elif order.status == 'cancelled' %}❌
+                    {% elif order.status == 'printing' %}🖨️
+                    {% else %}⏳{% endif %}
+                </div>
+                <div style="min-width:0;">
+                    <div style="font-size:13px;font-weight:700;color:#111;
+                                white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        {{ order.items.first.product_name|default:"Order" }}
+                        {% if order.items.count > 1 %}
+                            <span style="font-size:11px;color:#aaa;font-weight:500;">
+                                +{{ order.items.count|add:"-1" }} more
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div style="font-size:11.5px;color:#aaa;margin-top:1px;">
+                        {{ order.created_at|date:"d M Y" }}
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                <span style="font-family:'DM Mono',monospace;font-size:12.5px;
+                             font-weight:600;color:#111;">
+                    ₦{{ order.total_amount|floatformat:0|intcomma }}
+                </span>
+                {% if order.status == 'pending' %}
+                    <span style="background:#fff3e0;color:#e65100;font-size:10.5px;
+                                 font-weight:700;padding:3px 8px;border-radius:20px;">Pending</span>
+                {% elif order.status == 'processing' %}
+                    <span style="background:#e3f2fd;color:#1565c0;font-size:10.5px;
+                                 font-weight:700;padding:3px 8px;border-radius:20px;">Processing</span>
+                {% elif order.status == 'printing' %}
+                    <span style="background:#f3e5f5;color:#6a1b9a;font-size:10.5px;
+                                 font-weight:700;padding:3px 8px;border-radius:20px;">Printing</span>
+                {% elif order.status == 'completed' %}
+                    <span style="background:#eaf3eb;color:#1f6024;font-size:10.5px;
+                                 font-weight:700;padding:3px 8px;border-radius:20px;">Completed</span>
+                {% elif order.status == 'cancelled' %}
+                    <span style="background:#fde8e8;color:#c62828;font-size:10.5px;
+                                 font-weight:700;padding:3px 8px;border-radius:20px;">Cancelled</span>
+                {% endif %}
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    <div style="padding-top:14px;text-align:center;">
+        <a href="/dashboard/orders/"
+           style="font-size:12.5px;color:#1f6024;font-weight:600;text-decoration:none;">
+            View all orders →
+        </a>
+    </div>
+{% else %}
+    <div class="tsl-empty">
+        <div class="tsl-empty-icon">📦</div>
+        <h5>No orders yet</h5>
+        <p>When you place an order it will appear here for easy tracking.</p>
+        <a href="/products/" class="tsl-empty-btn">Browse Products</a>
+    </div>
+{% endif %}
+                    </div>
+                </div>
+
+                <div class="tsl-card">
+                    <div class="tsl-card-header">
+                        <h4>Quick Actions</h4>
+                    </div>
+                    <div class="tsl-card-body">
+                        <div class="tsl-quick-actions">
+                            <a href="/products/" class="tsl-action-btn">
+                                <div class="tsl-action-icon">🖨️</div>
+                                <strong>New Order</strong>
+                                <span>Browse & customise</span>
+                            </a>
+                            <a href="/products/" class="tsl-action-btn">
+                                <div class="tsl-action-icon">📁</div>
+                                <strong>Upload Design</strong>
+                                <span>Add your artwork</span>
+                            </a>
+                            <a href="/contact_us/" class="tsl-action-btn">
+                                <div class="tsl-action-icon">💬</div>
+                                <strong>Get a Quote</strong>
+                                <span>Estimate your job</span>
+                            </a>
+                            <a href="/dashboard/profile/" class="tsl-action-btn">
+                                <div class="tsl-action-icon">✏️</div>
+                                <strong>Edit Profile</strong>
+                                <span>Update your info</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Info bar -->
+            <div class="tsl-info-row">
+                <div class="tsl-info-dot"></div>
+                <p>Your account is active and in good standing. Need help? <a href="/contact_us/">Contact our support team</a> — we typically respond within 2 hours.</p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var sidebar = document.getElementById('tslSidebar');
+    var overlay = document.getElementById('tslOverlay');
+    var menuBtn = document.getElementById('tslMenuBtn');
+
+    function openSidebar()  {
+        sidebar.classList.add('open');
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeSidebar() {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    if (menuBtn) menuBtn.addEventListener('click', openSidebar);
+    if (overlay) overlay.addEventListener('click', closeSidebar);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeSidebar();
+    });
+})();
+</script>
+
+</body>
+</html>

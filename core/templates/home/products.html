@@ -1,0 +1,628 @@
+{% extends "base_temp/base/base.html" %}
+{% load static %}
+{% load query_tags %}
+{% block contents %}
+{% load humanize %}
+
+<style>
+    .tp-breadcrumb__title .p-relative {
+        background: #ffffff;
+        border-radius: 50px;
+        padding: 4px 18px 6px;
+        display: inline-block;
+        color: #14640d;
+    }
+    .tp-breadcrumb__area { position: relative; }
+    .tp-breadcrumb__area::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.55);
+        z-index: 1;
+    }
+    .tp-breadcrumb__area .container { position: relative; z-index: 2; }
+
+    /* ── Product Grid Fix ───────────────────────────────────────── */
+    .product-grid-row {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 0 -12px;
+    }
+    .product-grid-col {
+        width: 33.3333%;
+        padding: 0 12px;
+        margin-bottom: 28px;
+        box-sizing: border-box;
+    }
+    @media (max-width: 991px) { .product-grid-col { width: 50%; } }
+    @media (max-width: 575px) { .product-grid-col { width: 100%; } }
+
+    .tp-fea-product__item {
+        border: 1px solid #ebebeb;
+        border-radius: 10px;
+        overflow: hidden;
+        transition: box-shadow 0.25s, transform 0.25s;
+        background: #fff;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    .tp-fea-product__item:hover {
+        box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+        transform: translateY(-4px);
+    }
+    .tp-fea-product__thumb {
+        position: relative;
+        overflow: hidden;
+        background: #f9f9f9;
+        aspect-ratio: 1 / 1;
+    }
+    .tp-fea-product__thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s ease;
+    }
+    .tp-fea-product__item:hover .tp-fea-product__thumb img { transform: scale(1.06); }
+
+    .tp-fea-product__thumb-text {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #e74c3c;
+        color: #000000;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 3px 9px;
+        border-radius: 4px;
+        z-index: 2;
+        letter-spacing: 0.5px;
+    }
+
+    .tp-fea-product__icon-box {
+        position: absolute;
+        bottom: -50px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 4px;
+        background: rgba(255,255,255,0.96);
+        border-radius: 30px;
+        padding: 6px 12px;
+        transition: bottom 0.3s ease;
+        z-index: 3;
+        white-space: nowrap;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    }
+    .tp-fea-product__item:hover .tp-fea-product__icon-box { bottom: 12px; }
+    .tp-fea-product__icon-box a {
+        color: #000000;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-size: 12px;
+        transition: background 0.2s, color 0.2s;
+        text-decoration: none;
+    }
+    .tp-fea-product__icon-box a:hover { background: #1f6024; color: #000000; }
+
+    .tp-fea-product__content {
+        padding: 14px 14px 18px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .tp-fea-product__star { margin-bottom: 5px; }
+    .tp-fea-product__star i { color: #f4b942; font-size: 11px; }
+    .tp-fea-product__star i.color { color: #ddd; }
+
+    .tp-fea-product__title-sm {
+        margin: 0 0 6px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+    .tp-fea-product__title-sm a {
+        color: #222;
+        text-decoration: none;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .tp-fea-product__title-sm a:hover { color: #1f6024; }
+
+    .tp-fea-product__price { margin-bottom: 10px; }
+    .tp-fea-product__price span { color: #1f6024; font-weight: 700; font-size: 15px; }
+    .tp-fea-product__price del { color: #aaa; font-size: 13px; margin-left: 6px; }
+
+    .btn-view-detail {
+        display: inline-block;
+        padding: 7px 20px;
+        background: #1f6024;
+        color: #fff;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s;
+        margin-top: auto;
+    }
+    .btn-view-detail:hover { background: #14450f; color: #fff; }
+
+    /* ── Sidebar ────────────────────────────────────────────────── */
+    .active-filter-tag {
+        display: inline-block;
+        background: #1f6024;
+        color: #fff;
+        border-radius: 4px;
+        padding: 2px 10px;
+        font-size: 12px;
+        margin: 2px;
+        cursor: pointer;
+    }
+    .active-filter-tag:hover { background: #14450f; }
+
+    .tp-shop-widget-categories-item input[type="checkbox"]:checked + label {
+        color: #1f6024;
+        font-weight: 600;
+    }
+
+    /* Color list */
+    .color-filter-list { list-style: none; padding: 0; margin: 10px 0 0; }
+    .color-filter-list li { margin-bottom: 8px; }
+    .color-filter-list label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        color: #555;
+    }
+    .color-filter-list input[type="checkbox"] { display: none; }
+    .color-dot {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid #ddd;
+        flex-shrink: 0;
+        transition: border-color 0.2s, transform 0.2s;
+    }
+    .color-filter-list input:checked + label .color-dot {
+        border-color: #1f6024;
+        transform: scale(1.2);
+        box-shadow: 0 0 0 2px rgba(31,96,36,0.2);
+    }
+    .color-filter-list input:checked + label { color: #1f6024; font-weight: 600; }
+
+    /* Tags */
+    .tp-shop-widget-tag span {
+        display: inline-block;
+        background: #f4f4f4;
+        border: 1px solid #e5e5e5;
+        color: #555;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 12px;
+        margin: 3px;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .tp-shop-widget-tag span:hover { border-color: #1f6024; color: #1f6024; }
+    .tp-shop-widget-tag span.tag-active { background: #1f6024; color: #fff; border-color: #1f6024; }
+
+    /* No products */
+    .no-products { text-align: center; padding: 80px 20px; color: #777; width: 100%; }
+    .no-products i { font-size: 48px; margin-bottom: 16px; color: #ccc; display: block; }
+
+    /* Pagination */
+    .page-link { color: #1f6024; border-color: #ddd; }
+    .page-item.active .page-link { background: #1f6024; border-color: #1f6024; color: #fff; }
+    .page-link:hover { background: #eaf4eb; color: #1f6024; }
+</style>
+
+<main>
+
+    <!-- breadcrumb -->
+    <div class="tp-breadcrumb__area fix tp-breadcrumb-height" data-background="{% static 'assets/img/cta/text_bg.png' %}">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="tp-breadcrumb__content text-center z-index-5">
+                        <div class="tp-breadcrumb__list">
+                            <span><a href="{% url 'home' %}">Home</a></span>
+                            <span class="dvdr">.</span>
+                            <span>Shop</span>
+                        </div>
+                        <h3 class="tp-breadcrumb__title text-white">
+                            Available <span class="p-relative z-index-5">Products</span>
+                        </h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- product-area -->
+    <div class="tp-product__area pt-100 pb-120">
+        <div class="container">
+
+            <!-- top bar -->
+            <div class="tp-product__top-area pb-30">
+                <div class="row align-items-center">
+                    <div class="col-xl-4 col-lg-4 col-md-12 mb-30">
+                        <div class="tp-product__text">
+                            <span>Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ total_count }} results</span>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-lg-4 col-md-12 mb-30">
+                        <div class="tp-product__filter">
+                            <select id="sort-select" onchange="applySort(this.value)">
+                                <option value="latest"     {% if sort_by == 'latest'     %}selected{% endif %}>Sort By Latest</option>
+                                <option value="oldest"     {% if sort_by == 'oldest'     %}selected{% endif %}>Sort By Oldest</option>
+                                <option value="price_asc"  {% if sort_by == 'price_asc'  %}selected{% endif %}>Price: Low to High</option>
+                                <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                                <option value="name_asc"   {% if sort_by == 'name_asc'   %}selected{% endif %}>Name: A–Z</option>
+                                <option value="name_desc"  {% if sort_by == 'name_desc'  %}selected{% endif %}>Name: Z–A</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-lg-4 col-md-12 mb-30">
+                        <div class="tp-product__input">
+                            <input type="text" id="search-input" placeholder="Search your product..."
+                                   value="{{ search_query }}"
+                                   onkeydown="if(event.key==='Enter') applySearch()">
+                            <button class="tp-product__search" onclick="applySearch()">
+                                <i class="fa-light fa-magnifying-glass"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+
+                <!-- SIDEBAR -->
+                <div class="col-xl-3 col-lg-4">
+                    <div class="tp-shop-sidebar mr-10">
+
+                        {% if selected_categories or selected_sizes or selected_colors or selected_tags or search_query %}
+                        <div class="tp-shop-widget mb-30">
+                            <h3 class="tp-shop-widget-title">Active Filters</h3>
+                            <div style="margin-top:10px;">
+                                {% for slug in selected_categories %}
+                                    <span class="active-filter-tag" onclick="removeFilter('category','{{ slug }}')">{{ slug }} ✕</span>
+                                {% endfor %}
+                                {% for s in selected_sizes %}
+                                    <span class="active-filter-tag" onclick="removeFilter('size','{{ s }}')">{{ s }} ✕</span>
+                                {% endfor %}
+                                {% for c in selected_colors %}
+                                    <span class="active-filter-tag" onclick="removeFilter('color','{{ c }}')">{{ c }} ✕</span>
+                                {% endfor %}
+                                {% for t in selected_tags %}
+                                    <span class="active-filter-tag" onclick="removeFilter('tag','{{ t }}')">{{ t }} ✕</span>
+                                {% endfor %}
+                                {% if search_query %}
+                                    <span class="active-filter-tag" onclick="removeFilter('search','')">
+                                        "{{ search_query }}" ✕
+                                    </span>
+                                {% endif %}
+                                <br>
+                                <a href="{% url 'products' %}" style="font-size:12px;color:#c0392b;display:inline-block;margin-top:6px;">
+                                    Clear all filters
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Categories -->
+                        <div class="tp-shop-widget mb-50">
+                            <h3 class="tp-shop-widget-title">Product Categories</h3>
+                            <div class="tp-shop-widget-content mt-40">
+                                <div class="tp-shop-widget-categories">
+                                    <ul>
+                                        {% for cat in categories %}
+                                        <li>
+                                            <div class="tp-shop-widget-categories-item checkbox">
+                                                <input id="cat-{{ cat.slug }}" type="checkbox"
+                                                       name="category" value="{{ cat.slug }}"
+                                                       {% if cat.slug in selected_categories %}checked{% endif %}
+                                                       onchange="applyFilters()">
+                                                <label for="cat-{{ cat.slug }}">{{ cat.name }}</label>
+                                            </div>
+                                        </li>
+                                        {% empty %}
+                                        <li><span style="color:#999;font-size:13px;">No categories found</span></li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Price Filter -->
+                        <div class="tp-shop-widget mb-35">
+                            <h3 class="tp-shop-widget-title no-border">Price Filter</h3>
+                            <div class="tp-shop-widget-content">
+                                <div class="tp-shop-widget-filter">
+                                    <div id="slider-range" class="mb-10"></div>
+                                    <div class="tp-shop-widget-filter-info d-flex align-items-center justify-content-between">
+                                        <span class="input-range">
+                                            <input type="text" id="amount" readonly>
+                                        </span>
+                                        <button class="tp-shop-widget-filter-btn" type="button" onclick="applyFilters()">Filter</button>
+                                    </div>
+                                    <input type="hidden" id="price-min-val" value="{{ price_min }}">
+                                    <input type="hidden" id="price-max-val" value="{{ price_max }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Size -->
+                        {% if all_sizes %}
+                        <div class="tp-shop-widget mb-50">
+                            <h3 class="tp-shop-widget-title">Filter by Size</h3>
+                            <div class="tp-shop-widget-content">
+                                <ul class="filter-items" style="list-style:none;padding:0;">
+                                    {% for size in all_sizes %}
+                                    <li>
+                                        <div class="tp-shop-widget-categories-item checkbox">
+                                            <input id="size-{{ forloop.counter }}" type="checkbox"
+                                                   name="size" value="{{ size }}"
+                                                   {% if size in selected_sizes %}checked{% endif %}
+                                                   onchange="applyFilters()">
+                                            <label for="size-{{ forloop.counter }}">{{ size }}</label>
+                                        </div>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Color -->
+                        {% if all_colors %}
+                        <div class="tp-shop-widget mb-50">
+                            <h3 class="tp-shop-widget-title">Color</h3>
+                            <div class="tp-shop-widget-content">
+                                <ul class="color-filter-list">
+                                    {% for color in all_colors %}
+                                    <li>
+                                        <input type="checkbox" id="color-{{ forloop.counter }}"
+                                               name="color" value="{{ color }}"
+                                               {% if color in selected_colors %}checked{% endif %}
+                                               onchange="applyFilters()">
+                                        <label for="color-{{ forloop.counter }}">
+                                            <span class="color-dot" style="background:{{ color|lower }};"></span>
+                                            {{ color }}
+                                        </label>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Tags -->
+                        {% if all_tags %}
+                        <div class="tp-shop-widget mb-50">
+                            <h3 class="tp-shop-widget-title">Tags</h3>
+                            <div class="tp-shop-widget-tag-box">
+                                <div class="tp-shop-widget-tag">
+                                    {% for tag in all_tags %}
+                                    <span onclick="toggleTag('{{ tag }}')"
+                                          class="{% if tag in selected_tags %}tag-active{% endif %}">{{ tag }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+                <!-- PRODUCT GRID -->
+                <div class="col-xl-9 col-lg-8">
+                    <div class="product-grid-row">
+
+                        {% for product in products %}
+                        <div class="product-grid-col">
+                            <div class="tp-fea-product__item">
+                                <div class="tp-fea-product__thumb">
+                                    {% if product.image %}
+                                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                                    {% else %}
+                                        <img src="{% static 'assets/img/product/product-4-1.png' %}" alt="{{ product.name }}">
+                                    {% endif %}
+
+                                    {% if product.sale_price %}
+                                    <div class="tp-fea-product__thumb-text"><span>sale</span></div>
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="tp-fea-product__content">
+                                    <div class="tp-fea-product__star">
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star color"></i>
+                                    </div>
+                                    <h4 class="tp-fea-product__title-sm">
+                                        <a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>
+                                    </h4>
+                                    <div class="tp-fea-product__price">
+                                        {% if product.sale_price %}
+                                            <span>₦{{ product.sale_price|intcomma }}</span>
+                                            <del>₦{{ product.base_price|intcomma }}</del>
+                                        {% else %}
+                                            <span>₦{{ product.base_price|intcomma }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <a href="{% url 'product_detail' product.slug %}" class="btn-view-detail">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="no-products">
+                            <i class="fa-light fa-box-open"></i>
+                            <h4>No products found</h4>
+                            <p>Try adjusting your filters or <a href="{% url 'products' %}">clear all filters</a>.</p>
+                        </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if page_obj.has_other_pages %}
+                    <div class="tp-pagination mt-30 text-center">
+                        <nav>
+                            <ul class="pagination justify-content-center">
+                                {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?{% url_replace 'page' page_obj.previous_page_number %}">&laquo;</a>
+                                </li>
+                                {% endif %}
+                                {% for num in page_obj.paginator.page_range %}
+                                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                                    <a class="page-link" href="?{% url_replace 'page' num %}">{{ num }}</a>
+                                </li>
+                                {% endfor %}
+                                {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?{% url_replace 'page' page_obj.next_page_number %}">&raquo;</a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- cta -->
+    <div class="tp-cta__area tp-cta__grey-bg fix">
+        <div class="container">
+            <div class="tp-cta__bg p-relative" data-background="{% static 'assets/img/cta/cta-bg-1.png' %}">
+                <div class="tp-cta__thumb d-none d-xl-block">
+                    <img src="{% static 'assets/img/cta/cta-1.png' %}" alt="">
+                </div>
+                <div class="row">
+                    <div class="col-xl-12">
+                        <div class="tp-cta__content text-center">
+                            <h3 class="tp-cta__title">Ready to create some <br>
+                                <span class="p-relative">custom products?</span>
+                            </h3>
+                            <a class="tp-btn-lg" href="{% url 'products' %}">Explore More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script>
+function applyFilters() {
+    var params = new URLSearchParams();
+    document.querySelectorAll('input[name="category"]:checked').forEach(function(el) { params.append('category', el.value); });
+    document.querySelectorAll('input[name="size"]:checked').forEach(function(el) { params.append('size', el.value); });
+    document.querySelectorAll('input[name="color"]:checked').forEach(function(el) { params.append('color', el.value); });
+
+    // Tags: read from current URL, not sessionStorage
+    new URLSearchParams(window.location.search).getAll('tag').forEach(function(t) { params.append('tag', t); });
+
+    var pMin = document.getElementById('price-min-val').value;
+    var pMax = document.getElementById('price-max-val').value;
+    if (pMin) params.set('price_min', pMin);
+    if (pMax) params.set('price_max', pMax);
+
+    var sort = document.getElementById('sort-select').value;
+    if (sort && sort !== 'latest') params.set('sort', sort);
+
+    var search = document.getElementById('search-input').value.trim();
+    if (search) params.set('search', search);
+
+    window.location.href = window.location.pathname + '?' + params.toString();
+}
+
+function applySort(val) {
+    var url = new URL(window.location.href);
+    url.searchParams.set('sort', val);
+    url.searchParams.delete('page');
+    window.location.href = url.toString();
+}
+
+function applySearch() {
+    var val = document.getElementById('search-input').value.trim();
+    var url = new URL(window.location.href);
+    if (val) url.searchParams.set('search', val);
+    else     url.searchParams.delete('search');
+    url.searchParams.delete('page');
+    window.location.href = url.toString();
+}
+
+function removeFilter(type, value) {
+    var url = new URL(window.location.href);
+    if (type === 'search') {
+        url.searchParams.delete('search');
+    } else {
+        var vals = url.searchParams.getAll(type).filter(function(v) { return v !== value; });
+        url.searchParams.delete(type);
+        vals.forEach(function(v) { url.searchParams.append(type, v); });
+    }
+    url.searchParams.delete('page');
+    window.location.href = url.toString();
+}
+
+function toggleTag(tag) {
+    var url = new URL(window.location.href);
+    var tags = url.searchParams.getAll('tag');
+    url.searchParams.delete('tag');
+    if (tags.includes(tag)) {
+        tags = tags.filter(function(t) { return t !== tag; });
+    } else {
+        tags.push(tag);
+    }
+    tags.forEach(function(t) { url.searchParams.append('tag', t); });
+    url.searchParams.delete('page');
+    window.location.href = url.toString();
+}
+
+{% if min_price != max_price %}
+$(function() {
+    var globalMin = {{ min_price }};
+    var globalMax = {{ max_price }};
+    var curMin    = {{ price_min }};
+    var curMax    = {{ price_max }};
+    $("#slider-range").slider({
+        range: true,
+        min: globalMin,
+        max: globalMax,
+        values: [curMin, curMax],
+        slide: function(event, ui) {
+            $("#amount").val("$" + ui.values[0] + " – $" + ui.values[1]);
+            document.getElementById('price-min-val').value = ui.values[0];
+            document.getElementById('price-max-val').value = ui.values[1];
+        }
+    });
+    $("#amount").val("$" + curMin + " – $" + curMax);
+});
+{% endif %}
+</script>
+
+{% endblock contents %}

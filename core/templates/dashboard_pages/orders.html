@@ -1,0 +1,385 @@
+{% load static %}
+{% load humanize %}
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>Orders | TSLBRANDS Customer Portal</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="icon" href="{% static 'assets/img/logo/favicon.ico' %}">
+    <meta name="theme-color" content="#1f6024">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { height: 100%; }
+        body { font-family: 'DM Sans', sans-serif; background: #f0f2f0; color: #111; -webkit-font-smoothing: antialiased; min-height: 100%; overflow-x: hidden; }
+        .tsl-dash-root { display: flex; min-height: 100vh; width: 100%; }
+
+        /* Sidebar */
+        .tsl-sidebar { width: 240px; min-height: 100vh; background: #fff; border-right: 1px solid #e8ede8; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 100; transition: transform 0.3s ease; }
+        .tsl-sidebar-logo { padding: 22px 20px; border-bottom: 1px solid #f0f4f0; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .tsl-sidebar-logo-mark { width: 36px; height: 36px; background: #fff; border-radius: 10px; border: 1px solid #e8ede8; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+        .tsl-sidebar-logo-mark img { width: 28px; height: 28px; object-fit: contain; display: block; }
+        .tsl-sidebar-logo-text { font-size: 15px; font-weight: 800; color: #111; letter-spacing: -0.3px; line-height: 1.1; }
+        .tsl-sidebar-logo-text span { display: block; font-size: 10px; font-weight: 500; color: #999; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+        .tsl-sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+        .tsl-nav-section-label { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #bbb; padding: 10px 12px 6px; }
+        .tsl-nav-link { display: flex; align-items: center; gap: 11px; padding: 10px 14px; border-radius: 10px; text-decoration: none; color: #666; font-size: 13.5px; font-weight: 500; transition: all 0.18s; position: relative; }
+        .tsl-nav-link svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .tsl-nav-link:hover { background: #f4f8f4; color: #1f6024; }
+        .tsl-nav-link.active { background: #eaf3eb; color: #1f6024; font-weight: 700; }
+        .tsl-nav-link.active::before { content: ''; position: absolute; left: 0; top: 20%; bottom: 20%; width: 3px; background: #1f6024; border-radius: 0 3px 3px 0; }
+        .tsl-nav-badge { margin-left: auto; background: #1f6024; color: #fff; font-size: 10px; font-weight: 700; border-radius: 20px; padding: 2px 7px; min-width: 18px; text-align: center; }
+        .tsl-sidebar-footer { padding: 14px 12px 18px; border-top: 1px solid #f0f4f0; }
+        .tsl-nav-link.logout { color: #e53935; }
+        .tsl-nav-link.logout:hover { background: #fff5f5; color: #c62828; }
+
+        /* Main layout */
+        .tsl-main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; width: calc(100% - 240px); overflow-x: hidden; }
+        .tsl-topbar { background: #fff; border-bottom: 1px solid #e8ede8; padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; width: 100%; }
+        .tsl-topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        .tsl-menu-btn { display: none; background: none; border: none; cursor: pointer; padding: 6px; color: #555; border-radius: 8px; transition: background 0.2s; align-items: center; flex-shrink: 0; }
+        .tsl-menu-btn:hover { background: #f4f8f4; }
+        .tsl-menu-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+        .tsl-page-title { font-size: 20px; font-weight: 800; color: #111; letter-spacing: -0.4px; white-space: nowrap; }
+        .tsl-topbar-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+        .tsl-welcome-text { font-size: 13.5px; color: #777; white-space: nowrap; }
+        .tsl-welcome-text strong { color: #111; font-weight: 700; }
+        .tsl-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #a8e6ac, #1f6024); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff; flex-shrink: 0; cursor: pointer; border: 2px solid #e8ede8; transition: border-color 0.2s; user-select: none; overflow: hidden; }
+        .tsl-avatar:hover { border-color: #1f6024; }
+        .tsl-content { padding: 32px; flex: 1; width: 100%; min-width: 0; }
+        .tsl-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 90; }
+        @keyframes tsl-fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ORDERS PAGE */
+        .orders-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; animation: tsl-fadeUp 0.4s ease both; width: 100%; }
+        .orders-tabs { display: flex; gap: 4px; background: #fff; border: 1px solid #e8ede8; border-radius: 12px; padding: 4px; flex-shrink: 0; }
+        .orders-tab { padding: 7px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #888; cursor: pointer; border: none; background: none; font-family: inherit; transition: all 0.18s; white-space: nowrap; }
+        .orders-tab.active { background: #1f6024; color: #fff; }
+        .orders-tab:hover:not(.active) { background: #f4f8f4; color: #333; }
+        .orders-search { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .orders-search-input { padding: 9px 14px 9px 38px; border: 1.5px solid #e0e6e0; border-radius: 10px; font-size: 13px; font-family: inherit; color: #111; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") no-repeat 12px center; outline: none; width: 220px; transition: border-color 0.2s; }
+        .orders-search-input:focus { border-color: #1f6024; }
+        .btn-new-order { display: inline-flex; align-items: center; gap: 7px; background: #1f6024; color: #fff; border: none; border-radius: 10px; padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; font-family: inherit; transition: background 0.18s; white-space: nowrap; }
+        .btn-new-order:hover { background: #174d1b; }
+
+        /* Stats strip */
+        .orders-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; animation: tsl-fadeUp 0.4s ease 0.08s both; width: 100%; }
+        .orders-stat { background: #fff; border: 1px solid #e8ede8; border-radius: 12px; padding: 16px 18px; min-width: 0; }
+        .orders-stat-num { font-size: 24px; font-weight: 800; font-family: 'DM Mono', monospace; color: #111; letter-spacing: -0.5px; }
+        .orders-stat-label { font-size: 11.5px; color: #999; font-weight: 500; margin-top: 3px; }
+        .orders-stat--pending .orders-stat-num { color: #e65100; }
+        .orders-stat--active  .orders-stat-num { color: #1565c0; }
+        .orders-stat--done    .orders-stat-num { color: #1f6024; }
+
+        /* Table */
+        .orders-table-wrap { background: #fff; border-radius: 16px; border: 1px solid #e8ede8; overflow: hidden; animation: tsl-fadeUp 0.4s ease 0.16s both; width: 100%; }
+        .orders-table { width: 100%; border-collapse: collapse; }
+        .orders-table thead { background: #fafcfa; }
+        .orders-table th { padding: 13px 20px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #aaa; border-bottom: 1px solid #f0f4f0; white-space: nowrap; }
+        .orders-table td { padding: 16px 20px; font-size: 13.5px; color: #333; border-bottom: 1px solid #f8faf8; vertical-align: middle; }
+        .orders-table tbody tr:last-child td { border-bottom: none; }
+        .orders-table tbody tr { transition: background 0.15s; }
+        .orders-table tbody tr:hover { background: #fafcfa; }
+        .order-id { font-family: 'DM Mono', monospace; font-size: 12.5px; color: #1f6024; font-weight: 500; }
+        .order-product { font-weight: 600; color: #111; font-size: 13.5px; }
+        .order-product-sub { font-size: 12px; color: #aaa; font-weight: 400; margin-top: 2px; }
+        .order-amount { font-weight: 700; color: #111; font-family: 'DM Mono', monospace; font-size: 13px; }
+
+        /* Status badges — all statuses including new ones */
+        .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap; }
+        .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+        .badge-pending        { background: #fff3e0; color: #e65100; }   .badge-pending::before        { background: #e65100; }
+        .badge-paid           { background: #eaf3eb; color: #1f6024; }   .badge-paid::before           { background: #1f6024; }
+        .badge-payment-failed { background: #fde8e8; color: #c62828; }   .badge-payment-failed::before { background: #c62828; }
+        .badge-processing     { background: #e3f2fd; color: #1565c0; }   .badge-processing::before     { background: #1565c0; }
+        .badge-printing       { background: #f3e5f5; color: #6a1b9a; }   .badge-printing::before       { background: #6a1b9a; }
+        .badge-completed      { background: #eaf3eb; color: #1f6024; }   .badge-completed::before      { background: #1f6024; }
+        .badge-cancelled      { background: #fde8e8; color: #c62828; }   .badge-cancelled::before      { background: #c62828; }
+
+        .order-action { display: inline-flex; align-items: center; gap: 5px; color: #1f6024; font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer; border: none; background: none; font-family: inherit; padding: 5px 10px; border-radius: 7px; transition: background 0.15s; white-space: nowrap; }
+        .order-action:hover { background: #eaf3eb; }
+
+        /* Empty */
+        .orders-empty { padding: 64px 20px; text-align: center; }
+        .orders-empty-icon { font-size: 42px; margin-bottom: 14px; }
+        .orders-empty h4 { font-size: 16px; font-weight: 700; color: #333; margin-bottom: 6px; }
+        .orders-empty p { font-size: 13px; color: #aaa; margin-bottom: 20px; }
+
+        /* Pagination */
+        .orders-pagination { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-top: 1px solid #f0f4f0; flex-wrap: wrap; gap: 10px; }
+        .pagination-info { font-size: 12.5px; color: #aaa; }
+        .pagination-btns { display: flex; gap: 6px; }
+        .pagination-btn { width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid #e0e6e0; background: #fff; font-size: 13px; font-weight: 600; color: #555; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: inherit; transition: all 0.15s; }
+        .pagination-btn:hover { border-color: #1f6024; color: #1f6024; }
+        .pagination-btn.active { background: #1f6024; border-color: #1f6024; color: #fff; }
+        .pagination-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) { .orders-stats { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 768px) {
+            .tsl-sidebar { transform: translateX(-100%); width: 240px; }
+            .tsl-sidebar.open { transform: translateX(0); box-shadow: 4px 0 30px rgba(0,0,0,0.12); }
+            .tsl-overlay.open { display: block; }
+            .tsl-main { margin-left: 0; width: 100%; }
+            .tsl-menu-btn { display: flex; }
+            .tsl-topbar { padding: 0 16px; height: 56px; }
+            .tsl-page-title { font-size: 17px; }
+            .tsl-welcome-text { display: none; }
+            .tsl-content { padding: 16px; }
+            .orders-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+            .orders-tabs { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+            .orders-tabs::-webkit-scrollbar { display: none; }
+            .orders-search { flex-direction: column; gap: 8px; }
+            .orders-search-input { width: 100%; }
+            .btn-new-order { width: 100%; justify-content: center; }
+            .orders-stats { grid-template-columns: 1fr 1fr; gap: 8px; }
+            .orders-stat-num { font-size: 20px; }
+            .orders-stat { padding: 12px 14px; }
+            .orders-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; }
+            .orders-table { min-width: 560px; }
+            .orders-pagination { justify-content: center; }
+        }
+        @media (max-width: 480px) {
+            .tsl-content { padding: 12px; }
+            .tsl-page-title { font-size: 15px; }
+            .orders-stats { gap: 8px; }
+            .orders-stat { padding: 10px 12px; }
+            .orders-stat-num { font-size: 18px; }
+            .orders-stat-label { font-size: 10px; }
+            .orders-table { min-width: 500px; }
+        }
+    </style>
+</head>
+<body>
+<div class="tsl-dash-root">
+
+    <aside class="tsl-sidebar" id="tslSidebar">
+        <a href="/" class="tsl-sidebar-logo">
+            <div class="tsl-sidebar-logo-mark"><img src="{% static 'assets/img/logo/logo.png' %}" alt="TSLBRANDS"></div>
+            <div class="tsl-sidebar-logo-text">TSLBRANDS<span>Customer Portal</span></div>
+        </a>
+        <nav class="tsl-sidebar-nav">
+            <div class="tsl-nav-section-label">Main</div>
+            <a href="/dashboard/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
+            <a href="/dashboard/profile/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Profile
+            </a>
+            <a href="/dashboard/orders/" class="tsl-nav-link active">
+                <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                Orders
+                {% if orders_pending %}<span class="tsl-nav-badge">{{ orders_pending }}</span>{% endif %}
+            </a>
+            <a href="/dashboard/uploads/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                Upload History
+            </a>
+            <div class="tsl-nav-section-label" style="margin-top:8px;">Account</div>
+            <a href="/dashboard/security/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Security
+            </a>
+        </nav>
+        <div class="tsl-sidebar-footer">
+            <a href="/logout/" class="tsl-nav-link logout">
+                <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <div class="tsl-overlay" id="tslOverlay"></div>
+
+    <div class="tsl-main">
+        <header class="tsl-topbar">
+            <div class="tsl-topbar-left">
+                <button class="tsl-menu-btn" id="tslMenuBtn" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <span class="tsl-page-title">Orders</span>
+            </div>
+            <div class="tsl-topbar-right">
+                <span class="tsl-welcome-text">Welcome, <strong>{{ user.full_name }}</strong></span>
+                <div class="tsl-avatar" title="{{ user.full_name }}">{{ user.initials }}</div>
+            </div>
+        </header>
+
+        <div class="tsl-content">
+
+            <!-- Toolbar -->
+            <div class="orders-toolbar">
+                <div class="orders-tabs">
+                    <button class="orders-tab active" data-filter="all">All Orders</button>
+                    <button class="orders-tab" data-filter="pending">Pending</button>
+                    <button class="orders-tab" data-filter="paid">Paid</button>
+                    <button class="orders-tab" data-filter="processing">Processing</button>
+                    <button class="orders-tab" data-filter="completed">Completed</button>
+                </div>
+                <div class="orders-search">
+                    <input class="orders-search-input" type="search" placeholder="Search by order ID or product…" id="orderSearch">
+                    <a href="/products/" class="btn-new-order">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        New Order
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats strip -->
+            <div class="orders-stats">
+                <div class="orders-stat">
+                    <div class="orders-stat-num">{{ total_orders|default:"0" }}</div>
+                    <div class="orders-stat-label">Total orders</div>
+                </div>
+                <div class="orders-stat orders-stat--pending">
+                    <div class="orders-stat-num">{{ orders_pending|default:"0" }}</div>
+                    <div class="orders-stat-label">Pending payment</div>
+                </div>
+                <div class="orders-stat orders-stat--active">
+                    <div class="orders-stat-num">{{ orders_processing|default:"0" }}</div>
+                    <div class="orders-stat-label">Processing</div>
+                </div>
+                <div class="orders-stat orders-stat--done">
+                    <div class="orders-stat-num">{{ orders_completed|default:"0" }}</div>
+                    <div class="orders-stat-label">Completed</div>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="orders-table-wrap">
+                {% if orders %}
+                <table class="orders-table" id="ordersTable">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Product</th>
+                            <th>Date</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Amount</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr data-status="{{ order.status }}">
+                            <td><span class="order-id">#{{ order.id|truncatechars:13 }}</span></td>
+                            <td>
+                                <div class="order-product">{{ order.items.first.product_name|default:"—" }}</div>
+                                {% if order.items.count > 1 %}
+                                <div class="order-product-sub">+{{ order.items.count|add:"-1" }} more item{{ order.items.count|add:"-1"|pluralize }}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ order.created_at|date:"d M Y" }}</td>
+                            <td>
+                                {% if order.payment_method == 'paystack' %}
+                                    <span style="font-size:11.5px;font-weight:600;color:#1565c0;">Card/USSD</span>
+                                {% elif order.payment_method == 'bank' %}
+                                    <span style="font-size:11.5px;font-weight:600;color:#1565c0;">Bank Transfer</span>
+                                {% elif order.payment_method == 'cod' %}
+                                    <span style="font-size:11.5px;font-weight:600;color:#888;">Pay on Delivery</span>
+                                {% else %}
+                                    <span style="font-size:11.5px;color:#bbb;">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if order.status == 'pending' %}
+                                    <span class="badge badge-pending">Pending</span>
+                                {% elif order.status == 'paid' %}
+                                    <span class="badge badge-paid">Paid</span>
+                                {% elif order.status == 'payment_failed' %}
+                                    <span class="badge badge-payment-failed">Payment Failed</span>
+                                {% elif order.status == 'processing' %}
+                                    <span class="badge badge-processing">Processing</span>
+                                {% elif order.status == 'printing' %}
+                                    <span class="badge badge-printing">Printing</span>
+                                {% elif order.status == 'completed' %}
+                                    <span class="badge badge-completed">Completed</span>
+                                {% elif order.status == 'cancelled' %}
+                                    <span class="badge badge-cancelled">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="order-amount">₦{{ order.total_amount|floatformat:0|intcomma }}</span></td>
+                            <td>
+                                <a href="/dashboard/orders/{{ order.id }}/" class="order-action">
+                                    View
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="orders-pagination">
+                    <span class="pagination-info">Showing {{ orders|length }} of {{ total_orders|default:orders|length }} orders</span>
+                    <div class="pagination-btns">
+                        <button class="pagination-btn" disabled>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+                        </button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                    </div>
+                </div>
+                {% else %}
+                <div class="orders-empty">
+                    <div class="orders-empty-icon">📦</div>
+                    <h4>No orders yet</h4>
+                    <p>Your order history will appear here once you place your first order.</p>
+                    <a href="/products/" class="btn-new-order">Browse Products</a>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var sidebar = document.getElementById('tslSidebar');
+    var overlay = document.getElementById('tslOverlay');
+    var menuBtn = document.getElementById('tslMenuBtn');
+    function openSidebar()  { sidebar.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('open'); document.body.style.overflow = ''; }
+    if (menuBtn) menuBtn.addEventListener('click', openSidebar);
+    if (overlay) overlay.addEventListener('click', closeSidebar);
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeSidebar(); });
+
+    // Tab filter
+    var tabs = document.querySelectorAll('.orders-tab');
+    tabs.forEach(function(tab) {
+        tab.addEventListener('click', function() {
+            tabs.forEach(function(t) { t.classList.remove('active'); });
+            tab.classList.add('active');
+            var filter = tab.dataset.filter;
+            var rows = document.querySelectorAll('#ordersTable tbody tr');
+            rows.forEach(function(row) {
+                row.style.display = (filter === 'all' || row.dataset.status === filter) ? '' : 'none';
+            });
+        });
+    });
+
+    // Search
+    var searchInput = document.getElementById('orderSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            var q = this.value.toLowerCase();
+            var rows = document.querySelectorAll('#ordersTable tbody tr');
+            rows.forEach(function(row) {
+                row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        });
+    }
+})();
+</script>
+</body>
+</html>

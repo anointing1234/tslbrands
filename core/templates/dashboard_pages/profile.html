@@ -1,0 +1,363 @@
+{% load static %}
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>Profile | TSLBRANDS Customer Portal</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="{% static 'assets/img/logo/favicon.ico' %}">
+    <meta name="theme-color" content="#1f6024">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+        body { font-family: 'DM Sans', sans-serif; background: #f0f2f0; color: #111; -webkit-font-smoothing: antialiased; }
+        .tsl-dash-root { display: flex; min-height: 100vh; }
+
+        /* ── SIDEBAR (shared) ─── */
+        .tsl-sidebar { width: 240px; min-height: 100vh; background: #fff; border-right: 1px solid #e8ede8; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 100; transition: transform 0.3s ease; }
+        .tsl-sidebar-logo { padding: 22px 20px; border-bottom: 1px solid #f0f4f0; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .tsl-sidebar-logo-mark { width: 36px; height: 36px; background: #fff; border-radius: 10px; border: 1px solid #e8ede8; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+        .tsl-sidebar-logo-mark img { width: 28px; height: 28px; object-fit: contain; display: block; }
+        .tsl-sidebar-logo-text { font-size: 15px; font-weight: 800; color: #111; letter-spacing: -0.3px; line-height: 1.1; }
+        .tsl-sidebar-logo-text span { display: block; font-size: 10px; font-weight: 500; color: #999; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+        .tsl-sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+        .tsl-nav-section-label { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #bbb; padding: 10px 12px 6px; }
+        .tsl-nav-link { display: flex; align-items: center; gap: 11px; padding: 10px 14px; border-radius: 10px; text-decoration: none; color: #666; font-size: 13.5px; font-weight: 500; transition: all 0.18s; position: relative; }
+        .tsl-nav-link svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .tsl-nav-link:hover { background: #f4f8f4; color: #1f6024; }
+        .tsl-nav-link.active { background: #eaf3eb; color: #1f6024; font-weight: 700; }
+        .tsl-nav-link.active::before { content: ''; position: absolute; left: 0; top: 20%; bottom: 20%; width: 3px; background: #1f6024; border-radius: 0 3px 3px 0; }
+        .tsl-nav-badge { margin-left: auto; background: #1f6024; color: #fff; font-size: 10px; font-weight: 700; border-radius: 20px; padding: 2px 7px; min-width: 18px; text-align: center; }
+        .tsl-sidebar-footer { padding: 14px 12px 18px; border-top: 1px solid #f0f4f0; }
+        .tsl-nav-link.logout { color: #e53935; }
+        .tsl-nav-link.logout:hover { background: #fff5f5; color: #c62828; }
+
+        /* ── MAIN ─── */
+        .tsl-main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        .tsl-topbar { background: #fff; border-bottom: 1px solid #e8ede8; padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+        .tsl-topbar-left { display: flex; align-items: center; gap: 14px; }
+        .tsl-menu-btn { display: none; background: none; border: none; cursor: pointer; padding: 6px; color: #555; border-radius: 8px; transition: background 0.2s; align-items: center; }
+        .tsl-menu-btn:hover { background: #f4f8f4; }
+        .tsl-menu-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+        .tsl-page-title { font-size: 20px; font-weight: 800; color: #111; letter-spacing: -0.4px; }
+        .tsl-topbar-right { display: flex; align-items: center; gap: 14px; }
+        .tsl-welcome-text { font-size: 13.5px; color: #777; }
+        .tsl-welcome-text strong { color: #111; font-weight: 700; }
+        .tsl-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #a8e6ac, #1f6024); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff; flex-shrink: 0; cursor: pointer; border: 2px solid #e8ede8; transition: border-color 0.2s; user-select: none; }
+        .tsl-avatar:hover { border-color: #1f6024; }
+        .tsl-content { padding: 32px; flex: 1; }
+        .tsl-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 90; }
+
+        @keyframes tsl-fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ── PROFILE PAGE STYLES ─── */
+        .profile-layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; animation: tsl-fadeUp 0.45s ease both; }
+
+        /* Left card — avatar + meta */
+        .profile-card-left { background: #fff; border-radius: 16px; border: 1px solid #e8ede8; padding: 32px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0; }
+        .profile-avatar-wrap { position: relative; margin-bottom: 20px; }
+        .profile-avatar-img { width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, #a8e6ac, #1f6024); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; color: #fff; border: 4px solid #e8ede8; user-select: none; overflow: hidden; }
+        .profile-avatar-img img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-avatar-change { position: absolute; bottom: 2px; right: 2px; width: 28px; height: 28px; border-radius: 50%; background: #1f6024; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.2s; }
+        .profile-avatar-change:hover { background: #174d1b; }
+        .profile-avatar-change svg { width: 13px; height: 13px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .profile-name { font-size: 17px; font-weight: 800; color: #111; letter-spacing: -0.3px; margin-bottom: 4px; }
+        .profile-email { font-size: 12.5px; color: #999; margin-bottom: 20px; }
+        .profile-cid-badge { background: #f4f8f4; border: 1px solid #e2ede2; border-radius: 8px; padding: 8px 16px; font-family: 'DM Mono', monospace; font-size: 12px; color: #1f6024; font-weight: 500; letter-spacing: 0.5px; margin-bottom: 24px; }
+        .profile-meta-list { width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+        .profile-meta-item { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #666; }
+        .profile-meta-item svg { width: 15px; height: 15px; stroke: #aaa; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .profile-divider { width: 100%; height: 1px; background: #f0f4f0; margin: 20px 0; }
+        .profile-joined { font-size: 11px; color: #bbb; }
+
+        /* Right — form sections */
+        .profile-card-right { display: flex; flex-direction: column; gap: 16px; }
+        .profile-section { background: #fff; border-radius: 16px; border: 1px solid #e8ede8; overflow: hidden; }
+        .profile-section-header { padding: 20px 24px; border-bottom: 1px solid #f4f7f4; display: flex; align-items: center; justify-content: space-between; }
+        .profile-section-header h4 { font-size: 14px; font-weight: 700; color: #111; }
+        .profile-section-header p { font-size: 12px; color: #aaa; margin-top: 3px; }
+        .profile-section-body { padding: 24px; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .form-row.full { grid-template-columns: 1fr; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 12px; font-weight: 700; color: #555; letter-spacing: 0.2px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1.5px solid #e0e6e0; border-radius: 10px; font-size: 13.5px; font-family: inherit; color: #111; background: #fafcfa; transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #1f6024; box-shadow: 0 0 0 3px rgba(31,96,36,0.08); background: #fff; }
+        .form-group input[readonly] { background: #f4f7f4; color: #999; cursor: not-allowed; }
+        .form-group textarea { resize: vertical; min-height: 90px; }
+        .form-hint { font-size: 11px; color: #bbb; margin-top: 2px; }
+
+        .form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding-top: 8px; border-top: 1px solid #f4f7f4; margin-top: 8px; }
+        .btn-secondary { padding: 9px 20px; border: 1.5px solid #e0e6e0; border-radius: 9px; background: #fff; font-size: 13px; font-weight: 600; color: #555; cursor: pointer; font-family: inherit; transition: all 0.18s; }
+        .btn-secondary:hover { border-color: #bbb; color: #333; }
+        .btn-primary { padding: 9px 20px; border: none; border-radius: 9px; background: #1f6024; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; font-family: inherit; transition: background 0.18s; }
+        .btn-primary:hover { background: #174d1b; }
+
+        /* Toast */
+        .tsl-toast-container { position: fixed; top: 20px; right: 20px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        .tsl-toast { background: #fff; border-radius: 12px; padding: 14px 16px 14px 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.12); display: flex; align-items: flex-start; gap: 10px; min-width: 280px; max-width: 360px; pointer-events: all; animation: toastIn 0.3s ease; border-left: 3px solid #1f6024; }
+        .tsl-toast.error { border-left-color: #e53935; }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        .tsl-toast-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+        .tsl-toast-body { flex: 1; }
+        .tsl-toast-title { font-size: 13px; font-weight: 700; color: #111; }
+        .tsl-toast-msg { font-size: 12px; color: #888; margin-top: 2px; }
+
+        @media (max-width: 1100px) { .profile-layout { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { .tsl-sidebar { transform: translateX(-100%); } .tsl-sidebar.open { transform: translateX(0); box-shadow: 4px 0 30px rgba(0,0,0,0.12); } .tsl-overlay.open { display: block; } .tsl-main { margin-left: 0; } .tsl-menu-btn { display: flex; } .tsl-content { padding: 20px 16px; } .tsl-topbar { padding: 0 16px; } .form-row { grid-template-columns: 1fr; } .tsl-welcome-text { display: none; } }
+    </style>
+</head>
+<body>
+<div class="tsl-dash-root">
+
+    <aside class="tsl-sidebar" id="tslSidebar">
+        <a href="/" class="tsl-sidebar-logo">
+            <div class="tsl-sidebar-logo-mark"><img src="{% static 'assets/img/logo/logo.png' %}" alt="TSLBRANDS"></div>
+            <div class="tsl-sidebar-logo-text">TSLBRANDS<span>Customer Portal</span></div>
+        </a>
+        <nav class="tsl-sidebar-nav">
+            <div class="tsl-nav-section-label">Main</div>
+            <a href="/dashboard/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
+            <a href="/dashboard/profile/" class="tsl-nav-link active">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Profile
+            </a>
+           <a href="/dashboard/orders/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                Orders
+                {% if orders_pending %}<span class="tsl-nav-badge">{{ orders_pending }}</span>{% endif %}
+            </a>
+            <a href="/dashboard/uploads/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                Upload History
+            </a>
+            <div class="tsl-nav-section-label" style="margin-top:8px;">Account</div>
+            <a href="/dashboard/security/" class="tsl-nav-link">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Security
+            </a>
+        </nav>
+        <div class="tsl-sidebar-footer">
+            <a href="/logout/" class="tsl-nav-link logout">
+                <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <div class="tsl-overlay" id="tslOverlay"></div>
+
+    <div class="tsl-main">
+        <header class="tsl-topbar">
+            <div class="tsl-topbar-left">
+                <button class="tsl-menu-btn" id="tslMenuBtn" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <span class="tsl-page-title">Profile</span>
+            </div>
+            <div class="tsl-topbar-right">
+                <span class="tsl-welcome-text">Welcome, <strong>{{ user.full_name }}</strong></span>
+                <div class="tsl-avatar" title="{{ user.full_name }}">{{ user.initials }}</div>
+            </div>
+        </header>
+
+        <div class="tsl-content">
+            <div class="profile-layout">
+
+                <!-- Left: avatar + meta -->
+                <div class="profile-card-left">
+                    <div class="profile-avatar-wrap">
+                        <div class="profile-avatar-img">
+                            {% if user.avatar %}
+                                <img src="{{ user.avatar.url }}" alt="{{ user.full_name }}">
+                            {% else %}
+                                {{ user.initials }}
+                            {% endif %}
+                        </div>
+                        <label class="profile-avatar-change" for="avatarInput" title="Change photo">
+                            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        </label>
+                        <input type="file" id="avatarInput" accept="image/*" style="display:none">
+                    </div>
+                    <div class="profile-name">{{ user.full_name }}</div>
+                    <div class="profile-email">{{ user.email }}</div>
+                    <div class="profile-cid-badge">{{ customer_id|default:"CU000000" }}</div>
+                    <div class="profile-meta-list">
+                        <div class="profile-meta-item">
+                            <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 17z"/></svg>
+                            {{ user.phone_number|default:"—" }}
+                        </div>
+                        <div class="profile-meta-item">
+                            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            {{ user.address|default:"—" }}
+                        </div>
+                        <div class="profile-meta-item">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            Joined {{ user.date_joined|date:"F Y" }}
+                        </div>
+                    </div>
+                    <div class="profile-divider"></div>
+                    <div class="profile-joined">Account in good standing ✅</div>
+                </div>
+
+                <!-- Right: form sections -->
+                <div class="profile-card-right">
+
+                    <!-- Personal info -->
+                    <div class="profile-section">
+                        <div class="profile-section-header">
+                            <div>
+                                <h4>Personal Information</h4>
+                                <p>Update your name and contact details</p>
+                            </div>
+                        </div>
+                        <div class="profile-section-body">
+                            <form method="POST" action="/dashboard/profile/update/" id="profileForm">
+                                {% csrf_token %}
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="firstName">First Name</label>
+                                        <input type="text" id="firstName" name="first_name" value="{{ user.first_name }}" placeholder="First name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="lastName">Last Name</label>
+                                        <input type="text" id="lastName" name="last_name" value="{{ user.last_name }}" placeholder="Last name">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="email">Email Address</label>
+                                        <input type="email" id="email" name="email" value="{{ user.email }}" readonly>
+                                        <span class="form-hint">Email cannot be changed here. Contact support.</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="phone">Phone Number</label>
+                                        <input type="tel" id="phone" name="phone_number" value="{{ user.phone_number }}" placeholder="+234 800 000 0000">
+                                    </div>
+                                </div>
+                               <!-- REPLACE with address (which exists on the model) -->
+                                <div class="form-row full">
+                                    <div class="form-group">
+                                        <label for="address">Address</label>
+                                        <textarea id="address" name="address" placeholder="Full residential or business address">{{ user.address }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" class="btn-secondary" onclick="document.getElementById('profileForm').reset()">Discard</button>
+                                    <button type="submit" class="btn-primary" id="saveProfileBtn">Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                   
+
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="tsl-toast-container" id="toastContainer"></div>
+
+<script>
+(function () {
+    // Sidebar toggle
+    var sidebar = document.getElementById('tslSidebar');
+    var overlay = document.getElementById('tslOverlay');
+    var menuBtn = document.getElementById('tslMenuBtn');
+    function openSidebar()  { sidebar.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('open'); document.body.style.overflow = ''; }
+    if (menuBtn) menuBtn.addEventListener('click', openSidebar);
+    if (overlay) overlay.addEventListener('click', closeSidebar);
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeSidebar(); });
+
+    // Toast helper
+    function showToast(title, msg, type) {
+        var c = document.getElementById('toastContainer');
+        var t = document.createElement('div');
+        t.className = 'tsl-toast' + (type === 'error' ? ' error' : '');
+        t.innerHTML = '<div class="tsl-toast-icon">' + (type === 'error' ? '❌' : '✅') + '</div><div class="tsl-toast-body"><div class="tsl-toast-title">' + title + '</div><div class="tsl-toast-msg">' + msg + '</div></div>';
+        c.appendChild(t);
+        setTimeout(function() { t.style.opacity = '0'; t.style.transition = 'opacity 0.4s'; setTimeout(function() { t.remove(); }, 400); }, 4000);
+    }
+
+    // AJAX profile form
+    var profileForm = document.getElementById('profileForm');
+    if (profileForm) {
+        profileForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var btn = document.getElementById('saveProfileBtn');
+            btn.textContent = 'Saving…'; btn.disabled = true;
+            fetch(profileForm.action, { method: 'POST', body: new FormData(profileForm), headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (d.success) { showToast('Profile updated', 'Your changes have been saved.', 'success'); }
+                else { showToast('Update failed', d.message || 'Please try again.', 'error'); }
+            })
+            .catch(function() { showToast('Error', 'Something went wrong.', 'error'); })
+            .finally(function() { btn.textContent = 'Save Changes'; btn.disabled = false; });
+        });
+    }
+
+    // With this:
+var avatarInput = document.getElementById('avatarInput');
+if (avatarInput) {
+    avatarInput.addEventListener('change', function () {
+        var file = this.files[0];
+        if (!file) return;
+
+        // Local preview immediately
+        var reader = new FileReader();
+        reader.onload = function (e) {
+            document.querySelector('.profile-avatar-img').innerHTML =
+                '<img src="' + e.target.result + '" alt="avatar">';
+        };
+        reader.readAsDataURL(file);
+
+        // Actually upload to server
+        var formData = new FormData();
+        formData.append('avatar', file);
+        formData.append('csrfmiddlewaretoken',
+            document.querySelector('[name=csrfmiddlewaretoken]').value);
+
+        fetch('/dashboard/profile/avatar/', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+            if (d.success) {
+                showToast('Photo saved', 'Your profile photo has been updated.', 'success');
+                // Update the img src to the real server URL
+                if (d.data && d.data.avatar_url) {
+                    document.querySelector('.profile-avatar-img').innerHTML =
+                        '<img src="' + d.data.avatar_url + '" alt="avatar">';
+                }
+            } else {
+                showToast('Upload failed', d.message || 'Please try again.', 'error');
+            }
+        })
+        .catch(function () {
+            showToast('Error', 'Something went wrong.', 'error');
+        });
+    });
+}
+  
+})();
+</script>
+</body>
+</html>

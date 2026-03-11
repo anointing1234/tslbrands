@@ -1,0 +1,305 @@
+{% load static %}
+  
+  
+  <style>
+    
+
+     .tp-header__icon-text {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #1f6024;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    padding: 0 3px;
+}
+
+.cart.p-relative {
+    position: relative;
+    display: inline-block;
+}
+
+/* Mobile menu icon styling */
+@media (max-width: 1199px) {
+    .tp-main-menu-mobile ul li a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .tp-main-menu-mobile ul li a svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+}
+
+
+.tp-main-menu-content ul li a.active {
+    color: #007800; /* your brand green */
+    font-weight: 700;
+}
+</style>
+  
+  <!-- preloader -->
+    <div id="preloader">
+        <div class="preloader">
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+    <!-- preloader end  -->
+
+    <!-- back-to-top-start  -->
+    <button class="scroll-top scroll-to-target" data-target="html">
+        <i class="far fa-angle-double-up"></i>
+    </button>
+    <!-- back-to-top-end  -->
+
+    <!-- tp-offcanvus-area-start -->
+<div class="tpoffcanvas-area">
+    <div class="tpoffcanvas">
+        <div class="tpoffcanvas__close-btn">
+            <button class="close-btn"><i class="fal fa-times"></i></button>
+        </div>
+
+        <div class="tpoffcanvas__logo">
+            <a href="index.html">
+                <img src="{% static 'assets/img/logo/logo.png' %}" alt="TSL Brands">
+            </a>
+        </div>
+
+        <div class="tpoffcanvas__title">
+            <p style="color: black;">
+                TSL Brands is a Nigeria-based branding and design company helping businesses
+                build strong identities through strategy, design, and creative execution.
+            </p>
+        </div>
+
+        <div class="tp-main-menu-mobile d-xl-none text-dark"></div>
+
+          {% if user.is_authenticated %}
+<div class="tpoffcanvas__contact-info" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+    <div class="tpoffcanvas__contact-title">
+        <h5 style="color: black;">My Account</h5>
+    </div>
+    <ul>
+        <li>
+            <i style="color: #000 !important;" class="fa-solid fa-grid-2"></i>
+            <a style="color: black;" href="{% url 'dashboard' %}">
+                Dashboard
+            </a>
+        </li>
+        <li>
+            <i style="color: #000 !important;" class="fa-solid fa-cart-shopping"></i>
+            <a style="color: black;" href="{% url 'cart' %}">
+                Cart
+                {% if cart_count %}
+                <span style="background:#1f6024; color:#fff; border-radius:50%; padding:1px 6px; font-size:11px; margin-left:5px;">{{ cart_count }}</span>
+                {% endif %}
+            </a>
+        </li>
+        <li>
+            <i style="color: #000 !important;" class="fa-solid fa-right-from-bracket"></i>
+            <a style="color: black;" href="{% url 'logout' %}">
+                Logout
+            </a>
+        </li>
+    </ul>
+</div>
+{% endif %}
+        
+
+        <div class="tpoffcanvas__contact-info">
+            <div class="tpoffcanvas__contact-title">
+                <h5 style="color: black;">Contact us</h5>
+            </div>
+            <ul>
+                <li>
+                    <i style=" color: #000 !important;" class="fa-light fa-location-dot"></i>
+                    <a style="color: black;" href="https://www.google.com/maps" target="_blank">
+                        Nigeria
+                    </a>
+                </li>
+                <li>
+                    <i style=" color: #000 !important;" class="fas fa-envelope"></i>
+                    <a style="color: black;" href="mailto:hello@tslbrands.com">
+                        hello@tslbrands.com
+                    </a>
+                </li>
+                <li>
+                    <i style=" color: #000 !important;" class="fal fa-phone-alt"></i>
+                    <a style="color: black;" href="tel:+2348000000000">
+                        +234 800 000 0000
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+
+      
+
+       
+    </div>
+</div>
+<div class="body-overlay"></div>
+<!-- tp-offcanvus-area-end -->
+
+    <header>
+
+
+        <!-- tp-header-area-start -->
+        <div id="header-sticky" class="tp-header__area">
+            <div class="container container-large">
+                <div class="row align-items-center">
+                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6">
+                        <div class="tp-header__left-box d-flex align-items-center">
+                            <div class="tp-header__bar d-none d-xl-block">
+                                <button class="tp-menu-bar">
+                                    <i class="fa-solid fa-bars"></i>
+                                </button>
+                            </div>
+                            <div class="tp-header__logo">
+                                <a href="index.html">
+                                    <img src="{% static 'assets/img/logo/logo.png' %}" alt="">
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-7 d-none d-xl-block">
+                        <div class="tp-header__main-menu">
+                           <nav class="tp-main-menu-content">
+                                <ul>
+                                    <li>
+                                        <a href="{% url 'home' %}" 
+                                        class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                                        Home
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'about_us' %}" 
+                                        class="{% if request.resolver_match.url_name == 'about_us' %}active{% endif %}">
+                                        About Us
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'home' %}#services" 
+                                        >
+                                        Services
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'products' %}" 
+                                        class="{% if request.resolver_match.url_name == 'products' %}active{% endif %}">
+                                        Products
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'contact_us' %}" 
+                                        class="{% if request.resolver_match.url_name == 'contact_us' %}active{% endif %}">
+                                        Get a Quote
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                    <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-6">
+                        <div class="tp-header__right-box d-flex align-items-center justify-content-end">
+                            <ul class="d-none d-sm-block">
+                                <li>
+                                    <div class="tp-header__icon-box">
+                                          {% if user.is_authenticated %}
+                                          <!-- Dashboard icon when logged in -->
+                                            <a href="{% url 'dashboard' %}">
+                                                <span>
+                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg">
+                                                        <rect x="3" y="3" width="7" height="7" rx="1" stroke="#020626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        <rect x="14" y="3" width="7" height="7" rx="1" stroke="#020626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        <rect x="3" y="14" width="7" height="7" rx="1" stroke="#020626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        <rect x="14" y="14" width="7" height="7" rx="1" stroke="#020626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    </svg>
+                                                </span>
+                                            </a>
+                                            {% else %}
+                                       <a href="{% url 'login_view' %}">
+                                                <span>
+                                                    <svg width="22" height="20" viewBox="0 0 22 20" fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M11 10a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-3.3 0-6 1.7-6 4v2h12v-2c0-2.3-2.7-4-6-4Z"
+                                                            fill="currentColor"/>
+                                                    </svg>
+                                                </span>
+                                            </a>
+                                      {% endif %}
+                                              {% if user.is_authenticated %}
+                                        <a href="{% url 'cart' %}">
+                                            <span class="cart p-relative">
+                                                <svg width="22" height="21" viewBox="0 0 22 21" fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg">
+                                                    <path
+                                                        d="M21.0291 4.48689C20.908 4.3131 20.7132 4.20567 20.5016 4.19661L7.38131 3.63019C7.00487 3.61369 6.69029 3.90477 6.6742 4.28005C6.6582 4.65519 6.94835 4.97216 7.323 4.98827L19.555 5.5164L17.1499 13.0321H6.44709L4.51346 2.48719C4.47096 2.25608 4.31253 2.06327 4.09404 1.97742L0.927085 0.731306C0.578047 0.59444 0.184184 0.76615 0.0471052 1.11531C-0.0897364 1.46465 0.0816588 1.85937 0.430508 1.99666L3.24643 3.10463L5.21419 13.8346C5.2735 14.1572 5.55419 14.3915 5.88178 14.3915H6.2082L5.46283 16.4651C5.40045 16.6388 5.42615 16.8317 5.53232 16.9826C5.63835 17.1335 5.81078 17.2233 5.99486 17.2233H6.51766C6.19371 17.5844 5.99486 18.0599 5.99486 18.5827C5.99486 19.7072 6.90836 20.6218 8.03078 20.6218C9.1532 20.6218 10.0667 19.7072 10.0667 18.5827C10.0667 18.0599 9.86784 17.5844 9.54394 17.2233H13.9827C13.6587 17.5844 13.4599 18.0599 13.4599 18.5827C13.4599 19.7072 14.3731 20.6218 15.4958 20.6218C16.6185 20.6218 17.5317 19.7072 17.5317 18.5827C17.5317 18.0599 17.3329 17.5844 17.009 17.2233H17.6448C17.9572 17.2233 18.2104 16.9697 18.2104 16.657C18.2104 16.3441 17.9572 16.0905 17.6448 16.0905H6.79954L7.41023 14.3913H17.6448C17.9399 14.3913 18.201 14.2003 18.2909 13.9191L21.1186 5.08295C21.1835 4.88128 21.1502 4.66078 21.0291 4.48689ZM8.03083 19.4892C7.53179 19.4892 7.12595 19.0828 7.12595 18.583C7.12595 18.0832 7.53179 17.6767 8.03083 17.6767C8.52986 17.6767 8.93566 18.0832 8.93566 18.583C8.93566 19.0828 8.52986 19.4892 8.03083 19.4892ZM15.4958 19.4892C14.9967 19.4892 14.5909 19.0828 14.5909 18.583C14.5909 18.0832 14.9967 17.6767 15.4958 17.6767C15.9948 17.6767 16.4006 18.0832 16.4006 18.583C16.4006 19.0828 15.9948 19.4892 15.4958 19.4892Z"
+                                                        fill="#020626" />
+                                                </svg>
+                                                <b class="tp-header__icon-text">{{ cart_count }}</b>
+                                            </span>
+                                        </a>
+                                            {% endif %}
+                                    </div>
+                                </li>
+                               
+                            </ul>
+                            <div class="tp-header-2__bar d-xl-none">
+                                <button class="tp-menu-bar">
+                                    <i class="fa-solid fa-bars"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- tp-header-area-end -->
+
+    </header>
+
+    <script>
+        // Mobile menu icon injection for nav links
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuLinks = document.querySelectorAll('.tp-main-menu-mobile ul li a');
+            
+            const icons = [
+                // Home
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 12L12 3L21 12V20C21 20.5304 20.7893 21.0391 20.4142 21.4142C20.0391 21.7893 19.5304 22 19 22H5C4.46957 22 3.96086 21.7893 3.58579 21.4142C3.21071 21.0391 3 20.5304 3 20V12Z" stroke="#020626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 22V12H15V22" stroke="#020626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                
+                // About Us
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="#020626" stroke-width="2"/><path d="M12 8V12M12 16H12.01" stroke="#020626" stroke-width="2" stroke-linecap="round"/></svg>',
+                
+                // Services
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="1" fill="#020626"/><circle cx="19" cy="12" r="1" fill="#020626"/><circle cx="5" cy="12" r="1" fill="#020626"/><path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z" stroke="#020626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                
+                // Products
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2L6 6H3C1.9 6 1 6.9 1 8V19C1 20.1 1.9 21 3 21H21C22.1 21 23 20.1 23 19V8C23 6.9 22.1 6 21 6H18L15 2H9Z" stroke="#020626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" stroke="#020626" stroke-width="2"/></svg>',
+                
+                // Get a Quote
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 15C21 15.5304 20.7893 16.0391 20.4142 16.4142C20.0391 16.7893 19.5304 17 19 17H7L3 21V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V15Z" stroke="#020626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            ];
+            
+            mobileMenuLinks.forEach((link, index) => {
+                if (index < icons.length) {
+                    const span = document.createElement('span');
+                    span.innerHTML = icons[index];
+                    link.insertBefore(span, link.firstChild);
+                }
+            });
+        });
+    </script>

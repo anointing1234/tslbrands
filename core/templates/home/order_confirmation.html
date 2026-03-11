@@ -1,0 +1,590 @@
+{% extends "base_temp/base/base.html" %}
+{% load static %}
+{% block contents %}
+
+<style>
+    /* ── Breadcrumb ──────────────────────────────────────────────── */
+    .tp-breadcrumb__area { position: relative; }
+    .tp-breadcrumb__area::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.55);
+        z-index: 1;
+    }
+    .tp-breadcrumb__area .container { position: relative; z-index: 2; }
+
+    /* ── Page ────────────────────────────────────────────────────── */
+    .confirmation-section { padding: 80px 0 100px; background: #f7f8f5; }
+
+    /* ── Success banner ──────────────────────────────────────────── */
+    .success-banner {
+        background: #fff;
+        border: 1px solid #d4edda;
+        border-radius: 16px;
+        padding: 40px 32px;
+        text-align: center;
+        margin-bottom: 32px;
+        position: relative;
+        overflow: hidden;
+    }
+    .success-banner::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #1f6024, #3a9e42, #1f6024);
+        background-size: 200% 100%;
+        animation: shimmer 2.5s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    .success-icon {
+        width: 72px;
+        height: 72px;
+        background: linear-gradient(135deg, #1f6024, #3a9e42);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes popIn {
+        from { transform: scale(0); opacity: 0; }
+        to   { transform: scale(1); opacity: 1; }
+    }
+    .success-icon i { font-size: 32px; color: #fff; }
+
+    .success-title {
+        font-size: 26px;
+        font-weight: 800;
+        color: #111;
+        margin-bottom: 8px;
+    }
+    .success-subtitle {
+        font-size: 15px;
+        color: #666;
+        margin-bottom: 20px;
+        line-height: 1.6;
+    }
+    .order-id-badge {
+        display: inline-block;
+        background: #f0faf0;
+        border: 1.5px solid #b2ddb5;
+        border-radius: 50px;
+        padding: 8px 22px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #1f6024;
+        letter-spacing: 0.5px;
+        font-family: monospace;
+        word-break: break-all;
+    }
+    .order-id-badge span {
+        color: #888;
+        font-weight: 500;
+        font-family: inherit;
+        margin-right: 6px;
+    }
+
+    /* ── Cards ───────────────────────────────────────────────────── */
+    .conf-card {
+        background: #fff;
+        border: 1px solid #ebebeb;
+        border-radius: 12px;
+        padding: 28px 26px;
+        margin-bottom: 24px;
+        animation: fadeUp 0.4s ease both;
+    }
+    .conf-card:nth-child(2) { animation-delay: 0.08s; }
+    .conf-card:nth-child(3) { animation-delay: 0.16s; }
+    .conf-card:nth-child(4) { animation-delay: 0.24s; }
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .conf-card-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #111;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #f0f0f0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .conf-card-title i { color: #1f6024; font-size: 16px; }
+
+    /* ── Detail grid ─────────────────────────────────────────────── */
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px 24px;
+    }
+    @media (max-width: 576px) { .detail-grid { grid-template-columns: 1fr; } }
+
+    .detail-item label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: #aaa;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 3px;
+    }
+    .detail-item p {
+        font-size: 14px;
+        color: #333;
+        font-weight: 500;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    /* ── Order items ─────────────────────────────────────────────── */
+    .order-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 11px 0;
+        border-bottom: 1px solid #f5f5f5;
+        gap: 12px;
+    }
+    .order-item-row:last-child { border-bottom: none; }
+    .item-left { display: flex; align-items: center; gap: 12px; flex: 1; }
+    .item-qty {
+        width: 28px; height: 28px;
+        background: #f0faf0;
+        border: 1px solid #b2ddb5;
+        border-radius: 6px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12px; font-weight: 700; color: #1f6024;
+        flex-shrink: 0;
+    }
+    .item-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #222;
+        line-height: 1.4;
+    }
+    .item-variant {
+        font-size: 12px;
+        color: #999;
+        font-weight: 400;
+    }
+    .item-price {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1f6024;
+        white-space: nowrap;
+    }
+
+    /* ── Summary totals ──────────────────────────────────────────── */
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        color: #555;
+        padding: 6px 0;
+    }
+    .summary-row strong { color: #222; }
+    .summary-total {
+        border-top: 2px solid #f0f0f0;
+        margin-top: 10px;
+        padding-top: 14px;
+        font-size: 17px;
+        font-weight: 800;
+        color: #111;
+    }
+    .summary-total span { color: #1f6024; font-size: 19px; }
+
+    /* ── Payment badge ───────────────────────────────────────────── */
+    .payment-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #f0faf0;
+        border: 1.5px solid #b2ddb5;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1f6024;
+        margin-top: 4px;
+    }
+
+    /* ── Status badge ────────────────────────────────────────────── */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 14px;
+        border-radius: 50px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .status-pending    { background: #fff8e1; color: #b8860b; border: 1px solid #f0d060; }
+    .status-processing { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; }
+    .status-printing   { background: #f3e5f5; color: #6a1b9a; border: 1px solid #ce93d8; }
+    .status-completed  { background: #e8f5e9; color: #1f6024; border: 1px solid #a5d6a7; }
+    .status-cancelled  { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+
+    /* ── Payment instructions ────────────────────────────────────── */
+    .payment-instructions {
+        background: #fffbf0;
+        border: 1.5px solid #f0d060;
+        border-radius: 10px;
+        padding: 18px 20px;
+        margin-top: 16px;
+    }
+    .payment-instructions h5 {
+        font-size: 13px;
+        font-weight: 700;
+        color: #b8860b;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+    .payment-instructions ul {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13px;
+        color: #666;
+        line-height: 1.9;
+    }
+    .payment-instructions strong { color: #444; }
+
+    /* ── CTA buttons ─────────────────────────────────────────────── */
+    .btn-primary-green {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 24px;
+        background: #1f6024;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 0.2s;
+    }
+    .btn-primary-green:hover { background: #14450f; color: #fff; }
+
+    .btn-outline-green {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 24px;
+        background: #fff;
+        color: #1f6024;
+        border: 2px solid #1f6024;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .btn-outline-green:hover { background: #f0faf0; color: #1f6024; }
+
+    .cta-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+
+    /* ── Notes block ─────────────────────────────────────────────── */
+    .notes-block {
+        background: #f9f9f9;
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 13px;
+        color: #555;
+        line-height: 1.6;
+        border-left: 3px solid #1f6024;
+    }
+
+    /* ── Sticky right col ────────────────────────────────────────── */
+    .right-sticky { position: sticky; top: 100px; }
+</style>
+
+<main>
+    <!-- Breadcrumb -->
+    <div class="tp-breadcrumb__area fix tp-breadcrumb-height"
+         data-background="{% static 'assets/img/cta/text_bg.png' %}">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="tp-breadcrumb__content text-center z-index-5">
+                        <div class="tp-breadcrumb__list">
+                            <span><a href="{% url 'home' %}">Home</a></span>
+                            <span class="dvdr">.</span>
+                            <span>Order Confirmation</span>
+                        </div>
+                        <h3 class="tp-breadcrumb__title text-white">
+                            <span style="background:#fff;border-radius:50px;
+                                         padding:4px 18px 6px;display:inline-block;color:#14640d;">
+                                Order Confirmed
+                            </span>
+                        </h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="confirmation-section">
+        <div class="container">
+
+            <!-- ── Success banner ── -->
+            <div class="success-banner">
+                <div class="success-icon">
+                    <i class="fa-light fa-check"></i>
+                </div>
+                <h2 class="success-title">Thank you, {{ order.first_name }}!</h2>
+                <p class="success-subtitle">
+                    Your order has been placed successfully.<br>
+                    We'll send updates to <strong>{{ order.email }}</strong> as your order progresses.
+                </p>
+                <div class="order-id-badge">
+                    <span>Order ID:</span>{{ order.id }}
+                </div>
+            </div>
+
+            <div class="row">
+
+                <!-- ── LEFT column ── -->
+                <div class="col-lg-7">
+
+                    <!-- Order Items -->
+                    <div class="conf-card">
+                        <div class="conf-card-title">
+                            <i class="fa-light fa-bag-shopping"></i>
+                            Items Ordered
+                        </div>
+
+                        {% for item in order.items.all %}
+                        <div class="order-item-row">
+                            <div class="item-left">
+                                <div class="item-qty">{{ item.quantity }}</div>
+                                <div>
+                                    <div class="item-name">{{ item.product_name }}</div>
+                                    {% if item.variant_size or item.variant_color %}
+                                    <div class="item-variant">
+                                        {% if item.variant_size %}{{ item.variant_size }}{% endif %}
+                                        {% if item.variant_size and item.variant_color %} / {% endif %}
+                                        {% if item.variant_color %}{{ item.variant_color }}{% endif %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="item-price">₦{{ item.price|floatformat:0 }}</div>
+                        </div>
+                        {% endfor %}
+
+                        <div style="margin-top:16px;">
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <strong>₦{{ order.total_amount|floatformat:0 }}</strong>
+                            </div>
+                            <div class="summary-row">
+                                <span>Delivery</span>
+                                <span style="color:#888;font-size:13px;">Will be communicated</span>
+                            </div>
+                            <div class="summary-row summary-total">
+                                <span>Order Total</span>
+                                <span>₦{{ order.total_amount|floatformat:0 }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Billing Details -->
+                    <div class="conf-card">
+                        <div class="conf-card-title">
+                            <i class="fa-light fa-location-dot"></i>
+                            Billing Details
+                        </div>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <label>Full Name</label>
+                                <p>{{ order.full_name }}</p>
+                            </div>
+                            <div class="detail-item">
+                                <label>Email</label>
+                                <p>{{ order.email }}</p>
+                            </div>
+                            <div class="detail-item">
+                                <label>Phone</label>
+                                <p>{{ order.phone }}</p>
+                            </div>
+                            {% if order.company %}
+                            <div class="detail-item">
+                                <label>Company</label>
+                                <p>{{ order.company }}</p>
+                            </div>
+                            {% endif %}
+                            <div class="detail-item" style="grid-column: 1 / -1;">
+                                <label>Address</label>
+                                <p>
+                                    {{ order.address }}{% if order.address2 %}, {{ order.address2 }}{% endif %}<br>
+                                    {{ order.city }}, {{ order.state }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Address (only if different) -->
+                    {% if order.ship_different %}
+                    <div class="conf-card">
+                        <div class="conf-card-title">
+                            <i class="fa-light fa-truck"></i>
+                            Shipping Address
+                        </div>
+                        <div class="detail-grid">
+                            <div class="detail-item" style="grid-column: 1 / -1;">
+                                <label>Deliver To</label>
+                                <p>
+                                    {{ order.ship_address }}{% if order.ship_address2 %}, {{ order.ship_address2 }}{% endif %}<br>
+                                    {{ order.ship_city }}, {{ order.ship_state }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Order Notes -->
+                    {% if order.order_notes %}
+                    <div class="conf-card">
+                        <div class="conf-card-title">
+                            <i class="fa-light fa-note-sticky"></i>
+                            Your Notes
+                        </div>
+                        <div class="notes-block">{{ order.order_notes }}</div>
+                    </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- ── RIGHT column ── -->
+                <div class="col-lg-5">
+                    <div class="right-sticky">
+
+                        <!-- Order Status -->
+                        <div class="conf-card">
+                            <div class="conf-card-title">
+                                <i class="fa-light fa-circle-info"></i>
+                                Order Info
+                            </div>
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <label>Status</label>
+                                    <p>
+                                        <span class="status-badge status-{{ order.status }}">
+                                            <i class="fa-solid fa-circle" style="font-size:7px;"></i>
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="detail-item">
+                                    <label>Date Placed</label>
+                                    <p>{{ order.created_at|date:"M d, Y" }}<br>
+                                       <span style="font-size:12px;color:#999;">{{ order.created_at|date:"g:i A" }}</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment -->
+                        <div class="conf-card">
+                            <div class="conf-card-title">
+                                <i class="fa-light fa-credit-card"></i>
+                                Payment
+                            </div>
+
+                            <div class="detail-item">
+                                <label>Method</label>
+                                {% if order.payment_method == 'bank' %}
+                                    <div class="payment-badge">
+                                        <i class="fa-light fa-building-columns"></i>
+                                        Direct Bank Transfer
+                                    </div>
+                                {% elif order.payment_method == 'transfer' %}
+                                    <div class="payment-badge">
+                                        <i class="fa-light fa-mobile-screen"></i>
+                                        Mobile Transfer / USSD
+                                    </div>
+                                {% elif order.payment_method == 'cod' %}
+                                    <div class="payment-badge">
+                                        <i class="fa-light fa-hand-holding-dollar"></i>
+                                        Pay on Delivery
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            {% if order.payment_method == 'bank' or order.payment_method == 'transfer' %}
+                            <div class="payment-instructions">
+                                <h5><i class="fa-light fa-triangle-exclamation"></i> Next Steps</h5>
+                                <ul>
+                                    <li>Transfer <strong>₦{{ order.total_amount|floatformat:0 }}</strong> to our bank account.</li>
+                                    <li>Use your Order ID as payment reference:<br>
+                                        <strong style="font-family:monospace;font-size:11px;word-break:break-all;">{{ order.id }}</strong>
+                                    </li>
+                                    <li>Your order will be processed once payment is confirmed.</li>
+                                    <li>Send proof of payment to our support team if needed.</li>
+                                </ul>
+                            </div>
+                            {% elif order.payment_method == 'cod' %}
+                            <div class="payment-instructions">
+                                <h5><i class="fa-light fa-circle-info"></i> Pay on Delivery</h5>
+                                <ul>
+                                    <li>Have <strong>₦{{ order.total_amount|floatformat:0 }}</strong> ready on delivery.</li>
+                                    <li>Payment goes to the delivery agent on arrival.</li>
+                                    <li>A delivery estimate will be sent to your email.</li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="conf-card">
+                            <div class="conf-card-title">
+                                <i class="fa-light fa-arrow-right"></i>
+                                What's Next?
+                            </div>
+                            <p style="font-size:13px;color:#666;line-height:1.7;margin-bottom:16px;">
+                                A confirmation email has been sent to <strong>{{ order.email }}</strong>.
+                                We'll notify you as your order progresses.
+                            </p>
+                            <div class="cta-row">
+                                <a href="{% url 'home' %}" class="btn-primary-green">
+                                    <i class="fa-light fa-house"></i>
+                                    Home
+                                </a>
+                                <a href="{% url 'products' %}" class="btn-outline-green">
+                                    <i class="fa-light fa-bag-shopping"></i>
+                                    Continue Shopping
+                                </a>
+                            </div>
+                        </div>
+
+                        <p style="font-size:11px;color:#aaa;text-align:center;margin-top:4px;">
+                            <i class="fa-light fa-shield-check" style="margin-right:4px;"></i>
+                            Your order details are secure and encrypted.
+                        </p>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</main>
+
+{% endblock contents %}
